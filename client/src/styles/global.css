@@ -1,0 +1,229 @@
+/* Shared styles used by EVERY page (buttons, inputs, panels, tables, badges).
+   Page-only styles go in that page's own folder: pages/Sales/Sales.css etc.
+   Colours: styles/theme.css */
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+}
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 0.25rem;
+}
+.muted {
+  color: var(--muted);
+}
+.error {
+  color: var(--error);
+}
+.ok {
+  color: var(--ok);
+}
+.center {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+button.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+button.primary {
+  background: var(--primary);
+  color: var(--primary-text);
+  border: 0;
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+}
+button.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.link {
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  text-decoration: underline;
+}
+input {
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  width: 100%;
+}
+
+/* ===== Shared page styles - use these in every page ===== */
+.page {
+  display: grid;
+  gap: 1rem;
+}
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.page-head h1 {
+  color: var(--heading);
+  font-size: 2rem;
+  margin: 0;
+}
+.subtitle {
+  color: var(--muted);
+  margin: 0.2rem 0 0;
+}
+.page-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  color: var(--heading);
+}
+.date-range input {
+  border: 0;
+  padding: 0.2rem;
+  width: auto;
+  color: var(--heading);
+  font-weight: 500;
+  background: transparent;
+}
+.date-range.disabled {
+  color: var(--muted);
+}
+
+.alert {
+  background: #fdecec;
+  color: var(--error);
+  border: 1px solid #f5c2c2;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+}
+
+.panel {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--border);
+}
+.panel h2 {
+  color: var(--heading);
+  font-size: 1.3rem;
+  margin: 0 0 0.75rem;
+}
+
+.table-wrap {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.table-wrap th {
+  position: sticky;
+  top: 0;
+  background: var(--table-head);
+  color: var(--heading);
+  text-align: left;
+  padding: 0.55rem 0.8rem;
+}
+.table-wrap td {
+  padding: 0.5rem 0.8rem;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+}
+.table-wrap tbody tr.clickable {
+  cursor: pointer;
+}
+.table-wrap tbody tr.clickable:hover {
+  background: var(--table-head);
+}
+.table-wrap .num {
+  text-align: right;
+}
+.table-wrap .negative {
+  color: var(--error);
+  font-weight: 700;
+}
+.table-wrap .empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 1.2rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.badge-green {
+  background: #dcf3e7;
+  color: #17663f;
+}
+.badge-yellow {
+  background: #fbefc9;
+  color: #8a6100;
+}
+.badge-red {
+  background: #fbdcdc;
+  color: #b42318;
+}
+.badge-grey {
+  background: #e7eaee;
+  color: #4b5563;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--heading);
+  font-weight: 500;
+}
+button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.9rem;
+  color: var(--text);
+}
+button:hover {
+  border-color: var(--muted);
+}
+button.primary {
+  border: 0;
+}

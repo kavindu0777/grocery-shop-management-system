@@ -1,0 +1,80 @@
+/* Dashboard-only styles. Shared ones (page-head, panel, table-wrap, date-range) are in src/index.css */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 10px;
+  min-width: 0;
+}
+.stat-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.stat-label {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--heading);
+  margin-top: 0.25rem;
+  white-space: nowrap;
+}
+.stat-blue {
+  background: #e8f2fd;
+}
+.stat-blue .stat-icon {
+  background: #d3e6fb;
+  color: #2f80ed;
+}
+.stat-green {
+  background: #e5f7ef;
+}
+.stat-green .stat-icon {
+  background: #cdeedd;
+  color: #1f9d63;
+}
+.stat-yellow {
+  background: #fdf5df;
+}
+.stat-yellow .stat-icon {
+  background: #fbe8b4;
+  color: #e6a100;
+}
+.stat-red {
+  background: #fde9ea;
+}
+.stat-red .stat-icon {
+  background: #fbd3d6;
+  color: #e02424;
+}
+.stat-red .stat-value {
+  color: #e02424;
+}
+.chart {
+  height: 260px;
+}
+@media (max-width: 1100px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+  .chart {
+    height: 220px;
+  }
+}

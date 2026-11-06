@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { useAuth } from '../auth';
+import { useAuth } from '../../auth';
+import { ShoppingCart } from 'lucide-react';
+import './Login.css';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -28,7 +30,7 @@ export default function Login() {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={submit}>
-        <h1>Nandasiri Stores</h1>
+        <div className="login-brand"><ShoppingCart size={34} /><h1>Nandasiri Stores</h1></div>
         <p className="muted">Sign in to continue</p>
         <label>Username
           <input autoFocus value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />

@@ -1,14 +1,14 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth';
-import Layout from './components/Layout';
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Purchases from './pages/Purchases';
-import Inventory from './pages/Inventory';
-import Suppliers from './pages/Suppliers';
-import Customers from './pages/Customers';
-import Sales from './pages/Sales';
-import Reports from './pages/Reports';
+import Layout from './components/Layout/Layout';
+import Login from './pages/Login/Login';
+import Dashboard from './pages/Dashboard/Dashboard';
+import Purchases from './pages/Purchases/Purchases';
+import Inventory from './pages/Inventory/Inventory';
+import Suppliers from './pages/Suppliers/Suppliers';
+import Customers from './pages/Customers/Customers';
+import Sales from './pages/Sales/Sales';
+import Reports from './pages/Reports/Reports';
 
 function RequireLogin({ children }) {
   const { user, checking } = useAuth();

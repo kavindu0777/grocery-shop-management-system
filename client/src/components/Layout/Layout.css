@@ -1,0 +1,137 @@
+/* Sidebar + page frame - colours come from styles/theme.css, never hard-code them here */
+
+.layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  min-height: 100vh;
+}
+.sidebar {
+  background: var(--sb-bg);
+  color: var(--sb-text);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 0.8rem;
+  gap: 0.5rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.3rem 0.4rem 1.1rem;
+  color: var(--sb-accent);
+}
+.brand-name {
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--sb-strong);
+}
+.brand-sub {
+  font-size: 0.78rem;
+  color: var(--sb-sub);
+}
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.sidebar nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--sb-text);
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+}
+.sidebar nav a:hover {
+  background: var(--sb-hover);
+  color: var(--sb-strong);
+}
+.sidebar nav a.active {
+  background: var(--sb-active-bg);
+  color: var(--sb-active-text);
+  font-weight: 600;
+}
+.mock-badge {
+  background: #f5b301;
+  color: #222;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  width: fit-content;
+  margin-top: auto;
+}
+.user-card {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  background: var(--sb-card);
+}
+.mock-badge + .user-card {
+  margin-top: 0.5rem;
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sb-active-bg);
+  color: var(--sb-active-text);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.user-text {
+  min-width: 0;
+  flex: 1;
+}
+.user-name {
+  font-weight: 700;
+  color: var(--sb-strong);
+}
+.user-role {
+  font-size: 0.82rem;
+  color: var(--sb-sub);
+}
+.icon-btn {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.4rem;
+  color: var(--sb-text);
+  display: grid;
+  place-items: center;
+}
+.icon-btn:hover {
+  background: var(--sb-hover);
+  color: var(--sb-strong);
+}
+.content {
+  padding: 1.25rem 1.5rem;
+  min-width: 0;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static;
+    height: auto;
+  }
+  .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .content {
+    padding: 1rem;
+  }
+}

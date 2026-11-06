@@ -1,0 +1,63 @@
+/* =====================================================================
+   ALL colours live here. To change the look of the whole app, change
+   data-theme in client/index.html:  <html data-theme="navy">
+   Options: navy (default) | forest | light
+   Pages must use these variables, never hard-coded colours.
+   ===================================================================== */
+:root,
+[data-theme='navy'] {
+  /* page */
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --text: #1e293b;
+  --heading: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --table-head: #f1f5f9;
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-text: #ffffff;
+  --error: #dc2626;
+  --ok: #059669;
+  /* sidebar */
+  --sb-bg: #0f172a;
+  --sb-text: #cbd5e1;
+  --sb-strong: #ffffff;
+  --sb-sub: #94a3b8;
+  --sb-hover: rgba(255, 255, 255, 0.07);
+  --sb-active-bg: #059669;
+  --sb-active-text: #ffffff;
+  --sb-card: rgba(255, 255, 255, 0.06);
+  --sb-accent: #34d399;
+}
+
+[data-theme='forest'] {
+  --bg: #f5f7f4;
+  --heading: #14301f;
+  --border: #e3e8e1;
+  --table-head: #eef3ec;
+  --primary: #15803d;
+  --primary-hover: #166534;
+  --ok: #15803d;
+  --sb-bg: #14301f;
+  --sb-text: #d1e7d8;
+  --sb-sub: #9fbfaa;
+  --sb-active-bg: #f59e0b;
+  --sb-active-text: #1f1300;
+  --sb-accent: #fbbf24;
+}
+
+[data-theme='light'] {
+  --bg: #f6f7f9;
+  --heading: #111827;
+  --primary: #059669;
+  --sb-bg: #ffffff;
+  --sb-text: #374151;
+  --sb-strong: #111827;
+  --sb-sub: #6b7280;
+  --sb-hover: #f3f4f6;
+  --sb-active-bg: #ecfdf5;
+  --sb-active-text: #047857;
+  --sb-card: #f9fafb;
+  --sb-accent: #059669;
+}
