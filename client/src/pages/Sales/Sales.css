@@ -1,3 +1,844 @@
-/* Sales page styles (owner: Shenal (bill) + Kumditha (credit)).
-   Only for this page. Shared classes (.panel, .table-wrap, .badge, .field) are in styles/global.css.
-   Colours: use var(--primary), var(--border) etc. from styles/theme.css */
+
+
+.sales-page {
+  gap: 1rem;
+}
+
+/* PAGE HEADER */
+
+.sales-next-bill {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.sales-next-bill strong,
+.sales-bill-number {
+  color: var(--primary);
+}
+
+.sales-bill-number {
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+/* MAIN LAYOUT */
+
+.sales-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.new-sale-panel,
+.sales-history-panel {
+  min-width: 0;
+}
+
+/* SECTION HEADINGS */
+
+.sales-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sales-section-heading h2 {
+  margin-bottom: 0.2rem;
+}
+
+.sales-section-heading p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* CUSTOMER SELECTOR */
+
+.sales-customer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 0.7fr);
+  gap: 0.85rem;
+  align-items: end;
+  margin-bottom: 0.75rem;
+}
+
+.sales-customer-field {
+  min-width: 0;
+}
+
+.sales-customer-field > label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sales-customer-search-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.sales-customer-search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.sales-customer-search-box:focus-within {
+  border-color: var(--primary);
+}
+
+.sales-customer-search-box input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.sales-customer-search-box input::placeholder {
+  color: var(--muted);
+}
+
+.sales-customer-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+}
+
+.sales-customer-dropdown {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.sales-customer-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.65rem;
+  border: 0;
+  border-radius: 5px;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+}
+
+.sales-customer-option:hover {
+  background: var(--table-head);
+}
+
+.sales-customer-option > span:first-child {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.sales-customer-option strong {
+  overflow-wrap: anywhere;
+}
+
+.sales-customer-option small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.sales-selected-mark {
+  color: var(--primary);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.sales-no-customers {
+  margin: 0;
+  padding: 0.8rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.sales-add-customer-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.7rem 0.65rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--primary);
+  background: transparent;
+  text-align: left;
+  font-weight: 600;
+}
+
+.sales-add-customer-option:hover {
+  background: var(--table-head);
+}
+
+.sales-customer-done {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  background: transparent;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.sales-selected-customer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.sales-selected-customer strong {
+  color: var(--text);
+}
+
+.sales-selected-customer button {
+  padding: 0.15rem 0.4rem;
+  border: 0;
+  color: var(--primary);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sales-previous-due {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 67px;
+  min-width: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--table-head);
+}
+
+.sales-previous-due span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.sales-previous-due strong {
+  color: var(--heading);
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+/* PRODUCT SEARCH */
+
+.sales-search {
+  margin-bottom: 0.9rem;
+}
+
+.sales-search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.sales-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+}
+
+.sales-search-box:focus-within {
+  border-color: var(--primary);
+}
+
+/* PRODUCT SEARCH RESULTS */
+
+.sales-product-results {
+  max-height: 230px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: -0.35rem 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+}
+
+.sales-product-results > p {
+  margin: 0;
+  padding: 0.75rem;
+}
+
+.sales-product-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+}
+
+.sales-product-option:last-child {
+  border-bottom: 0;
+}
+
+.sales-product-option:hover {
+  background: var(--table-head);
+}
+
+.sales-product-details {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.sales-product-details strong {
+  overflow-wrap: anywhere;
+}
+
+.sales-product-details small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.sales-product-price {
+  color: var(--primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* BILL ITEMS TABLE */
+
+.sales-cart-wrap {
+  width: 100%;
+  max-width: 100%;
+  max-height: 340px;
+  margin-bottom: 1rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.sales-cart-wrap table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* Table column widths */
+
+.sales-cart-wrap th:nth-child(1),
+.sales-cart-wrap td:nth-child(1) {
+  width: 5%;
+  text-align: center;
+}
+
+.sales-cart-wrap th:nth-child(2),
+.sales-cart-wrap td:nth-child(2) {
+  width: 23%;
+}
+
+.sales-cart-wrap th:nth-child(3),
+.sales-cart-wrap td:nth-child(3) {
+  width: 14%;
+}
+
+.sales-cart-wrap th:nth-child(4),
+.sales-cart-wrap td:nth-child(4) {
+  width: 18%;
+}
+
+.sales-cart-wrap th:nth-child(5),
+.sales-cart-wrap td:nth-child(5) {
+  width: 10%;
+}
+
+.sales-cart-wrap th:nth-child(6),
+.sales-cart-wrap td:nth-child(6) {
+  width: 20%;
+}
+
+.sales-cart-wrap th:nth-child(7),
+.sales-cart-wrap td:nth-child(7) {
+  width: 10%;
+}
+
+.sales-cart-wrap th,
+.sales-cart-wrap td {
+  padding: 0.55rem 0.3rem;
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sales-cart-wrap td {
+  white-space: nowrap;
+}
+
+.sales-cart-wrap .sales-item-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.sales-quantity {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.35rem 0.2rem;
+  text-align: center;
+}
+
+.sales-unit {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0.3rem 0.1rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 0.78rem;
+}
+
+.sales-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+  border: 0;
+  color: var(--error);
+  background: transparent;
+}
+
+.sales-remove:hover {
+  background: var(--table-head);
+}
+
+/* PAYMENT SUMMARY */
+
+.sales-payment-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.sales-payment-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--table-head);
+}
+
+.sales-payment-box span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.sales-payment-box strong {
+  color: var(--heading);
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.sales-payment-box input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.55rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.sales-payment-box input:focus {
+  outline: 1px solid var(--primary);
+  border-color: var(--primary);
+}
+
+.sales-payment-box input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sales-payment-box:last-child strong {
+  color: var(--primary);
+}
+
+.sales-credit-note,
+.sales-warning-note {
+  display: block;
+  margin: -0.45rem 0 1rem;
+  font-size: 0.8rem;
+}
+
+.sales-credit-note {
+  color: var(--ok);
+}
+
+.sales-warning-note {
+  color: var(--error);
+}
+
+/* BILL ACTIONS */
+
+.sales-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.sales-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+}
+
+.sales-complete {
+  flex: 1;
+}
+
+.sales-clear {
+  color: var(--error);
+}
+
+/* SALES HISTORY */
+
+.sales-date-field {
+  min-width: 145px;
+}
+
+.sales-date-field input {
+  width: 100%;
+  min-width: 0;
+}
+
+.sales-history-wrap {
+  max-height: 480px;
+}
+
+.sales-history-wrap table {
+  min-width: 390px;
+}
+
+.sales-history-wrap tbody tr.clickable {
+  cursor: pointer;
+}
+
+.sales-history-wrap tbody tr.clickable:hover {
+  background: var(--table-head);
+}
+
+.sales-cancelled {
+  display: inline-block;
+  margin-left: 0.35rem;
+}
+
+/* DAILY SUMMARY */
+
+.sales-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.sales-summary > div {
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.8rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  text-align: center;
+  background: var(--table-head);
+}
+
+.sales-summary strong {
+  color: var(--heading);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.sales-summary span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+/* SUCCESS MESSAGE */
+
+.sales-message {
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--ok);
+  border-radius: 7px;
+  color: var(--ok);
+  background: var(--surface);
+}
+
+/* BILL DETAILS */
+
+.bill-print {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.bill-print-heading {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.bill-print-heading h2 {
+  margin: 0;
+  color: var(--heading);
+}
+
+.bill-print-heading p {
+  margin: 0.25rem 0 1rem;
+  color: var(--muted);
+}
+
+.bill-print-heading h3 {
+  margin: 0.5rem 0;
+}
+
+.bill-print-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.2rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.bill-print-info p {
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+}
+
+.bill-print-totals {
+  width: min(100%, 360px);
+  margin: 1rem 0 0 auto;
+}
+
+.bill-print-totals p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.bill-print-thanks {
+  margin-top: 2rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.bill-cancelled-label {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--error);
+  border-radius: 5px;
+  color: var(--error);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.bill-print-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1050px) {
+  .sales-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .sales-customer-row {
+    grid-template-columns: 1fr;
+  }
+
+  .sales-previous-due {
+    min-height: auto;
+  }
+
+  .sales-cart-wrap th,
+  .sales-cart-wrap td {
+    padding: 0.45rem 0.15rem;
+    font-size: 0.7rem;
+  }
+
+  .sales-payment-box {
+    padding: 0.65rem 0.5rem;
+  }
+
+  .sales-payment-box span {
+    font-size: 0.75rem;
+  }
+
+  .sales-payment-box strong {
+    font-size: 0.95rem;
+  }
+
+  .sales-payment-box input {
+    padding: 0.45rem 0.25rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .sales-section-heading {
+    flex-direction: column;
+  }
+
+  .sales-actions {
+    flex-direction: column;
+  }
+
+  .sales-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .bill-print-info {
+    grid-template-columns: 1fr;
+  }
+
+  .bill-print-actions {
+    justify-content: stretch;
+  }
+
+  .bill-print-actions button {
+    flex: 1;
+  }
+}
+
+/* PRINT BILL
+   Only the bill content should appear on the printed page.
+*/
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .bill-print,
+  .bill-print * {
+    visibility: visible !important;
+  }
+
+  .bill-print {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+    border: 0 !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  .bill-print h2,
+  .bill-print h3,
+  .bill-print p,
+  .bill-print strong,
+  .bill-print span,
+  .bill-print td,
+  .bill-print th {
+    color: #000 !important;
+  }
+
+  .bill-print table {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+  }
+
+  .bill-print th,
+  .bill-print td {
+    padding: 7px !important;
+    border-bottom: 1px solid #ccc !important;
+    color: #000 !important;
+  }
+
+  .bill-print-actions {
+    display: none !important;
+  }
+
+  .bill-cancelled-label {
+    color: #000 !important;
+    border-color: #000 !important;
+  }
+}
