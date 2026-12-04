@@ -1,3 +1,64 @@
-/* Reports page styles (owner: Kumditha).
-   Only for this page. Shared classes (.panel, .table-wrap, .badge, .field) are in styles/global.css.
-   Colours: use var(--primary), var(--border) etc. from styles/theme.css */
+/* Reports-only styles. Shared ones are in styles/global.css */
+.report-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.report-tab {
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+}
+.report-tab.active {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary);
+}
+.report-period {
+  margin: -0.4rem 0 0.75rem;
+}
+.report-totals {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.report-totals dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.report-totals dd {
+  margin: 0.1rem 0 0;
+  color: var(--heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.report-print .table-wrap {
+  max-height: 520px;
+}
+
+/* Print / Save as PDF: show only the report */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .report-print,
+  .report-print * {
+    visibility: visible;
+  }
+  .report-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 0;
+  }
+  .report-print .table-wrap {
+    max-height: none;
+    overflow: visible;
+  }
+  .table-wrap th {
+    position: static;
+  }
+}

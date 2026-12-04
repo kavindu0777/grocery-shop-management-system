@@ -1,0 +1,139 @@
+/* Credit part of Sales. Shared classes (field, alert) are in styles/global.css */
+.cs-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.cs-field {
+  flex: 1 1 240px;
+}
+.cs-combo {
+  position: relative;
+}
+.cs-combo input {
+  padding-right: 2rem;
+}
+.cs-chevron {
+  position: absolute;
+  right: 0.7rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.cs-list {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  max-height: 240px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--heading) 20%, transparent);
+}
+.cs-opt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  padding: 0.5rem 0.6rem;
+  color: var(--text);
+}
+.cs-opt:hover,
+.cs-opt[aria-selected='true'] {
+  background: var(--table-head);
+}
+.cs-add {
+  color: var(--primary);
+  font-weight: 600;
+}
+.cs-none {
+  padding: 0.6rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Previous Due Balance */
+.cs-due {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--heading);
+}
+.cs-due span {
+  font-size: 0.8rem;
+}
+.cs-due strong {
+  font-size: 1.3rem;
+}
+.cs-due.owes {
+  color: var(--error);
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--error) 35%, var(--border));
+}
+
+/* Total Amount | Amount Paid | Balance */
+.ps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.ps-box {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.ps-label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.ps-value {
+  color: var(--heading);
+  font-size: 1.25rem;
+  text-align: right;
+}
+.ps-box input {
+  border: 0;
+  padding: 0.1rem 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: right;
+  background: transparent;
+  color: var(--heading);
+}
+.ps-box.locked {
+  background: var(--table-head);
+}
+.ps-box.owes {
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--error) 35%, var(--border));
+}
+.ps-box.owes .ps-value {
+  color: var(--error);
+}
+
+@media (max-width: 560px) {
+  .ps-grid {
+    grid-template-columns: 1fr;
+  }
+}

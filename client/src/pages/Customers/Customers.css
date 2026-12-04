@@ -1,3 +1,113 @@
-/* Customers page styles (owner: Kumditha).
-   Only for this page. Shared classes (.panel, .table-wrap, .badge, .field) are in styles/global.css.
-   Colours: use var(--primary), var(--border) etc. from styles/theme.css */
+/* Customers-only styles. Shared ones (page, panel, table-wrap, badge, field) are in styles/global.css */
+.cust-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.cust-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+}
+.cust-card-label {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.cust-card-value {
+  color: var(--heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 0.25rem;
+  white-space: nowrap;
+}
+
+.cust-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+.cust-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 260px;
+  max-width: 420px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding-left: 0.7rem;
+  color: var(--muted);
+}
+.cust-search input {
+  border: 0;
+}
+.cust-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text);
+}
+.cust-check input {
+  width: auto;
+}
+
+/* Customer Details popup */
+.cd-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 1rem;
+  margin-bottom: 1rem;
+}
+.cd-info dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.cd-info dd {
+  margin: 0 0 0.4rem;
+  color: var(--heading);
+  font-weight: 500;
+}
+.cd-balance {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1rem;
+  color: var(--heading);
+  font-weight: 600;
+}
+.cd-balance strong {
+  font-size: 1.3rem;
+}
+.cd-history {
+  margin-bottom: 1rem;
+}
+.cd-history h3 {
+  color: var(--heading);
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+.cd-history .table-wrap {
+  max-height: 220px;
+}
+.cd-pay {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-end;
+}
+.cd-pay .field {
+  flex: 1;
+}
+
+@media (max-width: 700px) {
+  .cust-cards {
+    grid-template-columns: 1fr;
+  }
+  .cd-info {
+    grid-template-columns: 1fr;
+  }
+}
