@@ -1,3 +1,307 @@
-/* Inventory page styles (owner: Gayan).
-   Only for this page. Shared classes (.panel, .table-wrap, .badge, .field) are in styles/global.css.
-   Colours: use var(--primary), var(--border) etc. from styles/theme.css */
+
+.inventory-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Inventory Panel */
+.inventory-panel {
+  padding: 20px;
+  min-width: 0;
+}
+
+/* Search and Filters */
+.inventory-toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.inventory-toolbar input,
+.inventory-toolbar select {
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+}
+
+.inventory-toolbar input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.inventory-toolbar select {
+  min-width: 160px;
+}
+
+/* Inventory Table */
+.table-wrap {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.inventory-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* Fixed Column Widths - 9 Columns */
+
+/* Item Name */
+.inventory-table th:nth-child(1),
+.inventory-table td:nth-child(1) {
+  width: 16%;
+}
+
+/* Supplier */
+.inventory-table th:nth-child(2),
+.inventory-table td:nth-child(2) {
+  width: 13%;
+}
+
+/* ITM */
+.inventory-table th:nth-child(3),
+.inventory-table td:nth-child(3) {
+  width: 9%;
+}
+
+/* Current Stock */
+.inventory-table th:nth-child(4),
+.inventory-table td:nth-child(4) {
+  width: 11%;
+}
+
+/* Unit */
+.inventory-table th:nth-child(5),
+.inventory-table td:nth-child(5) {
+  width: 6%;
+}
+
+/* Purchase Price */
+.inventory-table th:nth-child(6),
+.inventory-table td:nth-child(6) {
+  width: 13%;
+}
+
+/* Selling Price */
+.inventory-table th:nth-child(7),
+.inventory-table td:nth-child(7) {
+  width: 13%;
+}
+
+/* Status */
+.inventory-table th:nth-child(8),
+.inventory-table td:nth-child(8) {
+  width: 11%;
+  text-align: center;
+}
+
+/* Action */
+.inventory-table th:nth-child(9),
+.inventory-table td:nth-child(9) {
+  width: 8%;
+  text-align: center;
+}
+
+/* Table Cells */
+.inventory-table th,
+.inventory-table td {
+  padding: 12px 7px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.inventory-table th {
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+/* Keep Status and Action Centered */
+.inventory-table th:nth-child(8),
+.inventory-table td:nth-child(8),
+.inventory-table th:nth-child(9),
+.inventory-table td:nth-child(9) {
+  text-align: center;
+}
+
+.inventory-item-name {
+  font-weight: 600;
+}
+
+/* Status Badges */
+.inventory-badge {
+  display: inline-block;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* In Stock - Green */
+.inventory-in {
+  color: #16803c;
+  background-color: #e5f6eb;
+  border: 1px solid #a8dfb9;
+}
+
+/* Low Stock - Yellow / Orange */
+.inventory-low {
+  color: #a66a00;
+  background-color: #fff3cd;
+  border: 1px solid #f0d58a;
+}
+
+/* Out of Stock - Red */
+.inventory-out {
+  color: #c62828;
+  background-color: #fde8e8;
+  border: 1px solid #f2b8b8;
+}
+
+/* Edit Button */
+.inventory-edit-btn {
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.inventory-edit-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Messages */
+.inventory-message,
+.empty-cell {
+  padding: 25px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.inventory-footer {
+  margin-top: 14px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* Edit Item Popup */
+.edit-item-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.edit-item-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.edit-item-column {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.edit-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.edit-item-info span {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.edit-item-info strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.edit-item-readonly {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.edit-item-readonly span {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.edit-item-readonly strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.edit-item-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.edit-item-form .field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .inventory-table th,
+  .inventory-table td {
+    padding: 9px 4px;
+    font-size: 10px;
+  }
+
+  .inventory-badge {
+    padding: 4px;
+    font-size: 9px;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 600px) {
+  .inventory-panel {
+    padding: 12px;
+  }
+
+  .inventory-toolbar {
+    flex-direction: column;
+  }
+
+  .inventory-toolbar input,
+  .inventory-toolbar select {
+    width: 100%;
+  }
+
+  .edit-item-grid {
+    grid-template-columns: 1fr;
+  }
+}
