@@ -262,21 +262,18 @@ export default function AddPurchaseModal({
     try {
       setSaving(true);
 
+      // Shape must match docs/api.md -> POST /purchases.
+      // The server makes the invoice number and all totals itself.
       const payload = {
-        supplierId,
+        supplierId: Number(supplierId),
         purchaseDate,
-        invoiceNo,
-        items: purchaseItems.map(item => ({
-          itemId: item.itemId,
-          quantity: item.quantity,
-          unit: item.unit,
-          buyingPrice: item.buyingPrice,
-          sellingPrice: item.sellingPrice,
-          total: item.quantity * item.buyingPrice,
-        })),
-        totalAmount,
         amountPaid: paidAmount,
-        remainingAmount,
+        items: purchaseItems.map(item => ({
+          itemId: Number(item.itemId),
+          quantity: item.quantity,
+          unitPrice: item.buyingPrice,
+          sellingPrice: item.sellingPrice,
+        })),
       };
 
       await api.purchases.create(payload);

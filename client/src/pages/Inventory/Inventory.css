@@ -305,3 +305,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Negative stock in red (UI doc, Image 8) */
+.inventory-table td.stock-negative {
+  color: var(--error);
+  font-weight: 700;
+}
