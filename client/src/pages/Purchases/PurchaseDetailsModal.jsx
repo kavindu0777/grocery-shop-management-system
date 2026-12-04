@@ -9,24 +9,33 @@ const money = value =>
     maximumFractionDigits: 2,
   });
 
-const getResult = response => response?.data ?? response;
-
 export default function PurchaseDetailsModal({
   open,
   onClose,
   onSaved,
-  purchase,
+  purchase: listRow,
 }) {
   const [paymentAmount, setPaymentAmount] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  // The list row has no items or payments, so load the full purchase
+  // from GET /purchases/:id when the popup opens.
+  const [fullPurchase, setFullPurchase] = useState(null);
+  const listRowId = listRow?.id;
 
   useEffect(() => {
-    if (open) {
-      setPaymentAmount('');
-      setError('');
-    }
-  }, [open, purchase]);
+    if (!open || !listRowId) return;
+    let active = true;
+    setPaymentAmount('');
+    setError('');
+    setFullPurchase(null);
+    api.purchases.get(listRowId)
+      .then(data => { if (active) setFullPurchase(data); })
+      .catch(err => { if (active) setError(err.message); });
+    return () => { active = false; };
+  }, [open, listRowId]);
+
+  const purchase = fullPurchase ?? listRow;
 
   const details = useMemo(() => {
     if (!purchase) return null;
@@ -52,11 +61,11 @@ export default function PurchaseDetailsModal({
       Number(purchase.remainingAmount ?? purchase.balance ?? total - paid)
     );
 
-    const status = remaining <= 0
+    const status = purchase.status ?? (remaining <= 0
       ? 'Paid'
       : paid > 0
         ? 'Partially Paid'
-        : 'Not Paid';
+        : 'Not Paid');
 
     return {
       ...purchase,
@@ -90,15 +99,9 @@ export default function PurchaseDetailsModal({
     try {
       setSaving(true);
 
-      const purchaseId = details.id ?? details._id;
-
-      if (typeof api.purchases.addPayment !== 'function') {
-        throw new Error(
-          'Payment API is not configured. Add api.purchases.addPayment() to your API service.'
-        );
-      }
-
-      await api.purchases.addPayment(purchaseId, { amount });
+      // POST /purchases/:id/payments returns the updated purchase
+      const updated = await api.purchases.pay(details.id, { amount });
+      setFullPurchase(updated);
 
       setPaymentAmount('');
       await onSaved?.();

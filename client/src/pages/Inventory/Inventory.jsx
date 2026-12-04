@@ -151,7 +151,7 @@ export default function Inventory() {
 
                       <td>{item.code}</td>
 
-                      <td>
+                      <td className={Number(item.stockQty) < 0 ? 'stock-negative' : ''}>
                         {qty(item.stockQty, item.unit)}
                       </td>
 
