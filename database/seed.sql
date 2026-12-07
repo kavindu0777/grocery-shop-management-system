@@ -15,7 +15,7 @@
 --   * a sale in grams (250 g of a kg item) and in ml (500 ml of a L item)
 --   * an item with NEGATIVE stock (Milk Powder: sold, purchase not entered)
 --   * a LOW STOCK item (Tea loose)
---   * a cancelled bill (S-005) that must be ignored everywhere
+--   * a cancelled bill (BILL-005) that must be ignored everywhere
 --   * packed and loose versions of the same product (two items)
 --   * a customer with no purchases (CUS-004 -> balance 0.00, last purchase empty)
 -- =====================================================================
@@ -46,13 +46,13 @@ INSERT INTO items (id, code, name, supplier_id, unit, buying_price, selling_pric
   ( 1, 'ITM-001', 'Rice (Lanka)',             1, 'kg',     240.00,  280.00, 0, 50),
   ( 2, 'ITM-002', 'Dhal (Lanka)',             1, 'kg',     320.00,  360.00, 0, 30),
   ( 3, 'ITM-003', 'Sugar (Prima)',            2, 'kg',     230.00,  280.00, 0, 40),
-  ( 4, 'ITM-004', 'Noodles (Prima)',          2, 'pcs',     70.00,   90.00, 0, 50),
-  ( 5, 'ITM-005', 'Cooking Oil (Fortune)',    3, 'bottle', 440.00,  480.00, 0, 20),
+  ( 4, 'ITM-004', 'Noodles (Prima) 80g',          2, 'pcs',     70.00,   90.00, 0, 50),
+  ( 5, 'ITM-005', 'Cooking Oil (Fortune) 1L',    3, 'bottle', 440.00,  480.00, 0, 20),
   ( 6, 'ITM-006', 'Coconut Oil (Lanka)',      1, 'L',      600.00,  700.00, 0, 10),
   ( 7, 'ITM-007', 'Tea (Zesta) 100g packet',  4, 'packet', 600.00,  700.00, 0, 20),
   ( 8, 'ITM-008', 'Tea (Zesta) loose',        4, 'kg',    5200.00, 6000.00, 0, 12),
-  ( 9, 'ITM-009', 'Biscuits (Munchee)',       5, 'packet',  85.00,  110.00, 0, 30),
-  (10, 'ITM-010', 'Milk Powder (Anchor)',     6, 'packet', 950.00, 1100.00, 0, 10);
+  ( 9, 'ITM-009', 'Biscuits (Munchee) 100g',       5, 'packet',  85.00,  110.00, 0, 30),
+  (10, 'ITM-010', 'Milk Powder (Anchor) 400g',     6, 'packet', 950.00, 1100.00, 0, 10);
 
 -- ---------------------------------------------------------------------
 -- customers
@@ -95,28 +95,28 @@ INSERT INTO supplier_payments (purchase_id, amount, payment_date) VALUES
 -- sales (stock OUT)   cost_price = item buying price at the time of sale
 -- ---------------------------------------------------------------------
 INSERT INTO sales (id, bill_no, customer_id, sale_date, total_amount, amount_paid, status) VALUES
-  (1, 'S-001', NULL, '2026-10-20 09:15:00',  840.00,  840.00, 'active'),     -- walk-in, paid in full
-  (2, 'S-002', 1,    '2026-10-21 10:30:00',  910.00,  400.00, 'active'),     -- credit, 510 left
-  (3, 'S-003', 2,    '2026-10-22 11:00:00', 5600.00,    0.00, 'active'),     -- credit, nothing paid
-  (4, 'S-004', 3,    '2026-10-22 12:00:00',  900.00,  900.00, 'active'),     -- credit customer, paid in full
-  (5, 'S-005', NULL, '2026-10-23 14:00:00', 1400.00, 1400.00, 'cancelled');  -- cancelled bill
+  (1, 'BILL-001', NULL, '2026-10-20 09:15:00',  840.00,  840.00, 'active'),     -- walk-in, paid in full
+  (2, 'BILL-002', 1,    '2026-10-21 10:30:00',  910.00,  400.00, 'active'),     -- credit, 510 left
+  (3, 'BILL-003', 2,    '2026-10-22 11:00:00', 5600.00,    0.00, 'active'),     -- credit, nothing paid
+  (4, 'BILL-004', 3,    '2026-10-22 12:00:00',  900.00,  900.00, 'active'),     -- credit customer, paid in full
+  (5, 'BILL-005', NULL, '2026-10-23 14:00:00', 1400.00, 1400.00, 'cancelled');  -- cancelled bill
 
 INSERT INTO sale_items (sale_id, item_id, quantity_entered, unit_entered, quantity_base, unit_price, cost_price, line_total) VALUES
-  -- S-001
+  -- BILL-001
   (1,  1,   2.000, 'kg',     2.000,  280.00,  240.00,  560.00),
   (1,  3,   1.000, 'kg',     1.000,  280.00,  230.00,  280.00),
-  -- S-002  (250 g of Rice = 0.250 kg)
+  -- BILL-002  (250 g of Rice = 0.250 kg)
   (2,  1, 250.000, 'g',      0.250,  280.00,  240.00,   70.00),
   (2,  2,   1.000, 'kg',     1.000,  360.00,  320.00,  360.00),
   (2,  5,   1.000, 'bottle', 1.000,  480.00,  440.00,  480.00),
-  -- S-003  (500 ml of Coconut Oil = 0.500 L; Milk Powder has no stock yet)
+  -- BILL-003  (500 ml of Coconut Oil = 0.500 L; Milk Powder has no stock yet)
   (3,  7,   2.000, 'packet', 2.000,  700.00,  600.00, 1400.00),
   (3,  9,   5.000, 'packet', 5.000,  110.00,   85.00,  550.00),
   (3,  6, 500.000, 'ml',     0.500,  700.00,  600.00,  350.00),
   (3, 10,   3.000, 'packet', 3.000, 1100.00,  950.00, 3300.00),
-  -- S-004
+  -- BILL-004
   (4,  4,  10.000, 'pcs',   10.000,   90.00,   70.00,  900.00),
-  -- S-005 (cancelled)
+  -- BILL-005 (cancelled)
   (5,  1,   5.000, 'kg',     5.000,  280.00,  240.00, 1400.00);
 
 -- Record Payment: Kamal pays part of his old balance

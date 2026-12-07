@@ -45,10 +45,17 @@ test('2. dashboard (api.md example values)', async () => {
   assert.equal(d.totalPurchases, 314900);
   assert.equal(d.profit, 1245);
   assert.equal(d.customerDue, 5910);
+  // explanation lines under the four cards
+  assert.equal(d.billCount, 4);              // BILL-001..004 (BILL-005 cancelled)
+  assert.equal(d.purchaseCount, 5);
+  assert.equal(d.purchaseUnpaid, 152400);    // 24000 + 16400 + 112000
+  assert.equal(d.profitMargin, 15.1);        // 1245 / 8250
+  assert.equal(d.customersWhoOwe, 2);
+  assert.deepEqual(d.noCostItems, []);
   assert.deepEqual(d.graph.find((g) => g.date === '2026-10-20'), { date: '2026-10-20', sales: 840, purchases: 0 });
-  assert.ok(!d.graph.some((g) => g.date === '2026-10-23'), 'only cancelled S-005 that day -> no entry');
+  assert.ok(!d.graph.some((g) => g.date === '2026-10-23'), 'only cancelled BILL-005 that day -> no entry');
   assert.deepEqual(d.lowStock.find((i) => i.id === 8), { id: 8, code: 'ITM-008', name: 'Tea (Zesta) loose', unit: 'kg', stockQty: 10, lowStockAlert: 12 });
-  assert.deepEqual(d.lowStock.find((i) => i.id === 10), { id: 10, code: 'ITM-010', name: 'Milk Powder (Anchor)', unit: 'packet', stockQty: -3, lowStockAlert: 10 });
+  assert.deepEqual(d.lowStock.find((i) => i.id === 10), { id: 10, code: 'ITM-010', name: 'Milk Powder (Anchor) 400g', unit: 'packet', stockQty: -3, lowStockAlert: 10 });
 });
 
 test('3. suppliers', async () => {
@@ -144,7 +151,7 @@ test('6. customers', async () => {
 
   assert.deepEqual((await api('GET', '/customers/1')).body, {
     id: 1, code: 'CUS-001', name: 'Kamal Perera', phone: '0771112233', address: 'No 12, Main Street, Kandy', outstanding: 310,
-    creditBills: [{ billNo: 'S-002', date: '2026-10-21', billTotal: 910, paidAtSale: 400, creditAmount: 510 }],
+    creditBills: [{ billNo: 'BILL-002', date: '2026-10-21', billTotal: 910, paidAtSale: 400, creditAmount: 510 }],
     payments: [{ id: 1, paymentDate: '2026-10-25', amount: 200 }],
   });
 
@@ -156,13 +163,13 @@ test('6. customers', async () => {
 });
 
 test('7. sales (api.md example)', async () => {
-  assert.deepEqual((await api('GET', '/sales/next-bill')).body, { billNo: 'S-006' });
+  assert.deepEqual((await api('GET', '/sales/next-bill')).body, { billNo: 'BILL-006' });
   const s = await api('POST', '/sales', {
     customerId: 1, amountPaid: 400,
     items: [{ itemId: 1, quantity: 250, unit: 'g' }, { itemId: 5, quantity: 1, unit: 'bottle' }],
   });
   assert.equal(s.status, 201);
-  assert.deepEqual(s.body, { id: 6, billNo: 'S-006', totalAmount: 550, amountPaid: 400, balance: 150, customerOutstanding: 460 });
+  assert.deepEqual(s.body, { id: 6, billNo: 'BILL-006', totalAmount: 550, amountPaid: 400, balance: 150, customerOutstanding: 460 });
 
   const normal = await api('POST', '/sales', { customerId: null, amountPaid: 280, items: [{ itemId: 1, quantity: 1, unit: 'kg' }] });
   assert.equal(normal.body.customerOutstanding, null);
@@ -182,8 +189,8 @@ test('7. sales (api.md example)', async () => {
 test('8. sales history + bill', async () => {
   const h = (await api('GET', '/sales?date=2026-10-22')).body;
   assert.equal(h.bills.length, 2);
-  assert.deepEqual(h.bills.find((b) => b.billNo === 'S-003'),
-    { id: 3, billNo: 'S-003', time: '11:00', customerName: 'Nimal Fernando', quantity: 10.5, totalAmount: 5600, status: 'active' });
+  assert.deepEqual(h.bills.find((b) => b.billNo === 'BILL-003'),
+    { id: 3, billNo: 'BILL-003', time: '11:00', customerName: 'Nimal Fernando', quantity: 10.5, totalAmount: 5600, status: 'active' });
   assert.deepEqual(h.summary, { bills: 2, quantity: 20.5, totalAmount: 6500 });
 
   const c = (await api('GET', '/sales?date=2026-10-23')).body;
@@ -236,7 +243,7 @@ test('12. reports', async () => {
   assert.equal(s.title, 'Sales Report');
   assert.equal(s.asOfToday, false);
   assert.deepEqual(s.columns.map((c) => c.key), ['date', 'billNo', 'customer', 'itemCode', 'itemName', 'quantity', 'unit', 'unitPrice', 'total']);
-  assert.equal(s.rows.length, 10);   // item lines of S-001..S-004
+  assert.equal(s.rows.length, 10);   // item lines of BILL-001..BILL-004
   assert.deepEqual(s.totals, { bills: 4, totalAmount: 8250 });
 
   const keys = {
@@ -255,4 +262,13 @@ test('12. reports', async () => {
   assert.equal(stock.asOfToday, true);
   assert.equal(stock.from, null);
   assert.equal((await api('GET', '/reports/nope')).status, 404);
+});
+
+test('13. dashboard warns about items sold with no buying price', async () => {
+  const it = (await api('POST', '/items', { name: 'Test Soap', unit: 'pcs', lowStockAlert: 1, supplierId: 1 })).body;
+  await api('PUT', `/items/${it.id}`, { sellingPrice: 150, lowStockAlert: 1 });   // price set, never purchased
+  const sale = await api('POST', '/sales', { customerId: null, amountPaid: 150, items: [{ itemId: it.id, quantity: 1, unit: 'pcs' }] });
+  assert.equal(sale.status, 201);
+  const d = (await api('GET', '/dashboard')).body;   // default = today
+  assert.deepEqual(d.noCostItems, [{ code: it.code, name: 'Test Soap' }]);
 });

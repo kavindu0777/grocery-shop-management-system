@@ -78,3 +78,65 @@
     height: 220px;
   }
 }
+
+/* card explanations */
+.stat {
+  align-items: flex-start;
+}
+.stat-body {
+  min-width: 0;
+}
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.stat-info-btn {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+.stat-info-btn:hover,
+.stat-info-btn[aria-expanded='true'] {
+  color: var(--heading);
+}
+.stat-note {
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.stat {
+  position: relative;
+}
+/* floats under the card, so the other cards keep their size */
+.stat-info {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.dash-warning {
+  line-height: 1.45;
+}
+
+/* while new dates are loading, fade the old numbers so they are not mistaken for the new ones */
+.stats[aria-busy='true'] .stat-value,
+.stats[aria-busy='true'] .stat-note {
+  opacity: 0.4;
+  transition: opacity 0.15s;
+}

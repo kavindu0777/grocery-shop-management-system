@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, Trash2, ReceiptText, UserPlus, X } from 'lucide-react';
 import { api } from '../../api';
 import PageHeader from '../../components/PageHeader/PageHeader';
@@ -101,6 +101,66 @@ export default function Sales() {
       String(customer.name ?? '').toLowerCase().includes(searchText)
     );
   }, [customers, customerSearch]);
+
+  // Close the customer list on a click outside it or on Esc,
+  // so the cashier never has to scroll down to find a Close button.
+  const customerBoxRef = useRef(null);
+
+  useEffect(() => {
+    if (!customerDropdownOpen) return undefined;
+
+    const onMouseDown = (e) => {
+      if (!customerBoxRef.current?.contains(e.target)) {
+        setCustomerDropdownOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setCustomerDropdownOpen(false);
+    };
+
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [customerDropdownOpen]);
+
+  // Product results float over the bill; close them the same way.
+  const productBoxRef = useRef(null);
+  const [productListOpen, setProductListOpen] = useState(false);
+
+  useEffect(() => {
+    if (!productListOpen) return undefined;
+
+    const onMouseDown = (e) => {
+      if (!productBoxRef.current?.contains(e.target)) {
+        setProductListOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setProductListOpen(false);
+    };
+
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [productListOpen]);
+
+  // Short "added to bill" message (disappears by itself)
+  const [toast, setToast] = useState('');
+  const toastTimer = useRef(null);
+
+  const showToast = (text) => {
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 2000);
+  };
+
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
 
   // Keep the payment amount equal to the bill total when items change.
   useEffect(() => {
@@ -204,6 +264,13 @@ export default function Sales() {
   const addToCart = (item) => {
     setError('');
     setMessage('');
+
+    const alreadyInBill = cart.some((row) => row.item.id === item.id);
+    showToast(
+      alreadyInBill
+        ? `${item.name}: quantity increased`
+        : `${item.name} added to the bill`
+    );
 
     setCart((current) => {
       const existing = current.find(
@@ -421,26 +488,29 @@ export default function Sales() {
         {/* NEW SALE */}
         <section className="panel new-sale-panel">
           <div className="sales-section-heading">
-            <div>
-              <h2>New Sale</h2>
-              <p className="muted">
-                Add products to create a new bill
-              </p>
-            </div>
+            <h2>New Sale</h2>
 
             <span className="sales-bill-number">
               {nextBill || 'Loading...'}
             </span>
           </div>
 
-          {/* SEARCHABLE CUSTOMER SELECTOR */}
+          {/* STEP 1 - CUSTOMER */}
+          <div className="sales-step">
+            <div className="sales-step-title">
+              <span className="sales-step-number">1</span>
+              <div>
+                <h3>Customer</h3>
+                <p>Only for a credit sale. Skip for a normal cash bill.</p>
+              </div>
+            </div>
           <div className="sales-customer-row">
             <div className="sales-customer-field">
-              <label htmlFor="sales-customer-search">
-                Customer (Optional)
+              <label htmlFor="sales-customer-search" className="sr-only">
+                Customer (optional)
               </label>
 
-              <div className="sales-customer-search-wrap">
+              <div className="sales-customer-search-wrap" ref={customerBoxRef}>
                 <div className="sales-customer-search-box">
                   <Search size={17} />
 
@@ -472,32 +542,7 @@ export default function Sales() {
 
                 {customerDropdownOpen && (
                   <div className="sales-customer-dropdown">
-                    {filteredCustomers.length > 0 ? (
-                      filteredCustomers.map((customer) => (
-                        <button
-                          type="button"
-                          className="sales-customer-option"
-                          key={customer.id}
-                          onClick={() => selectCustomer(customer)}
-                        >
-                          <span>
-                            <strong>{customer.name}</strong>
-                            {customer.phone && (
-                              <small>{customer.phone}</small>
-                            )}
-                          </span>
-
-                          {String(customer.id) === String(selectedCustomer) && (
-                            <span className="sales-selected-mark">Selected</span>
-                          )}
-                        </button>
-                      ))
-                    ) : (
-                      <p className="sales-no-customers">
-                        No matching customers found.
-                      </p>
-                    )}
-
+                    {/* Add New Customer stays at the top, always visible */}
                     <button
                       type="button"
                       className="sales-add-customer-option"
@@ -510,84 +555,112 @@ export default function Sales() {
                       Add New Customer
                     </button>
 
-                    <button
-                      type="button"
-                      className="sales-customer-done"
-                      onClick={() => setCustomerDropdownOpen(false)}
-                    >
-                      Close
-                    </button>
+                    {/* Only the customer list scrolls */}
+                    <div className="sales-customer-list">
+                      {filteredCustomers.length > 0 ? (
+                        filteredCustomers.map((customer) => (
+                          <button
+                            type="button"
+                            className="sales-customer-option"
+                            key={customer.id}
+                            onClick={() => selectCustomer(customer)}
+                          >
+                            <span>
+                              <strong>{customer.name}</strong>
+                              <small>
+                                {[customer.code, customer.phone].filter(Boolean).join(' · ')}
+                              </small>
+                            </span>
+
+                            {String(customer.id) === String(selectedCustomer) && (
+                              <span className="sales-selected-mark">Selected</span>
+                            )}
+                          </button>
+                        ))
+                      ) : (
+                        <p className="sales-no-customers">
+                          No matching customers found.
+                        </p>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
             </div>
 
             <div className="sales-previous-due">
-              <span>Previous Due Balance</span>
+              <span>Previous Due</span>
               <strong>{money(previousDue)}</strong>
             </div>
           </div>
 
-          {selectedCustomerData && (
-            <div className="sales-selected-customer">
-              Selected customer: <strong>{selectedCustomerData.name}</strong>
-              <button type="button" onClick={clearCustomer}>
-                Change
-              </button>
+          </div>
+
+          {/* STEP 2 - PRODUCTS */}
+          <div className="sales-step">
+            <div className="sales-step-title">
+              <span className="sales-step-number">2</span>
+              <div>
+                <h3>Products</h3>
+                <p>Search by name or ITM code, then set the quantity and unit.</p>
+              </div>
             </div>
-          )}
+          <div className="sales-product-search" ref={productBoxRef}>
+            <label className="sales-search">
+              <span className="sr-only">Search product</span>
 
-          {/* PRODUCT SEARCH */}
-          <label className="field sales-search">
-            Search Product
+              <span className="sales-search-box">
+                <Search size={18} />
 
-            <span className="sales-search-box">
-              <Search size={18} />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setProductListOpen(true);
+                  }}
+                  onFocus={() => setProductListOpen(true)}
+                  placeholder="Search by product name or code..."
+                />
+              </span>
+            </label>
 
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by product name or code..."
-              />
-            </span>
-          </label>
+            {/* PRODUCT SEARCH RESULTS - floats over the bill table */}
+            {search.trim() && productListOpen && (
+              <div className="sales-product-results">
+                {loadingProducts && (
+                  <p className="muted">Searching products...</p>
+                )}
 
-          {/* PRODUCT SEARCH RESULTS */}
-          {search.trim() && (
-            <div className="sales-product-results">
-              {loadingProducts && (
-                <p className="muted">Searching products...</p>
-              )}
+                {!loadingProducts && products.length === 0 && (
+                  <p className="muted">No products found.</p>
+                )}
 
-              {!loadingProducts && products.length === 0 && (
-                <p className="muted">No products found.</p>
-              )}
+                {!loadingProducts &&
+                  products.map((item) => (
+                    <button
+                      type="button"
+                      className="sales-product-option"
+                      key={item.id}
+                      onClick={() => addToCart(item)}
+                    >
+                      <span className="sales-product-details">
+                        <strong>{item.name}</strong>
+                        <small>
+                          {item.code} · {item.unit}
+                          {item.stockQty !== undefined &&
+                            ` · Stock: ${qty(item.stockQty, item.unit)}`}
+                        </small>
+                      </span>
 
-              {!loadingProducts &&
-                products.map((item) => (
-                  <button
-                    type="button"
-                    className="sales-product-option"
-                    key={item.id}
-                    onClick={() => addToCart(item)}
-                  >
-                    <span className="sales-product-details">
-                      <strong>{item.name}</strong>
-                      <small>
-                        {item.code} · {item.unit}
-                        {item.stockQty !== undefined &&
-                          ` · Stock: ${qty(item.stockQty, item.unit)}`}
-                      </small>
-                    </span>
-
-                    <span className="sales-product-price">
-                      {money(item.sellingPrice)}
-                    </span>
-                  </button>
-                ))}
-            </div>
-          )}
+                      <span className="sales-product-price">
+                        {money(item.sellingPrice)}
+                      </span>
+                    </button>
+                  ))}
+              </div>
+            )}
+          </div>
 
           {/* BILL ITEMS TABLE */}
           <div className="table-wrap sales-cart-wrap">
@@ -596,11 +669,11 @@ export default function Sales() {
                 <tr>
                   <th>#</th>
                   <th>Item Name</th>
-                  <th>Quantity</th>
+                  <th>Qty</th>
                   <th>Unit Price</th>
                   <th>Unit</th>
                   <th className="num">Total</th>
-                  <th>Action</th>
+                  <th aria-label="Remove item"></th>
                 </tr>
               </thead>
 
@@ -678,7 +751,20 @@ export default function Sales() {
             </table>
           </div>
 
-          {/* PAYMENT SUMMARY */}
+          </div>
+
+        </section>
+
+        <div className="sales-side">
+          {/* STEP 3 - PAYMENT (right side, always visible) */}
+          <section className="panel sales-step sales-payment-panel">
+            <div className="sales-step-title">
+              <span className="sales-step-number">3</span>
+              <div>
+                <h3>Payment</h3>
+                <p>Check the total, enter the amount paid, then complete the sale.</p>
+              </div>
+            </div>
           <div className="sales-payment-card">
             <div className="sales-payment-box">
               <span>Total Amount</span>
@@ -739,7 +825,7 @@ export default function Sales() {
               Clear Bill
             </button>
           </div>
-        </section>
+          </section>
 
         {/* SALES HISTORY */}
         <section className="panel sales-history-panel">
@@ -838,7 +924,14 @@ export default function Sales() {
             </div>
           </div>
         </section>
+        </div>
       </div>
+
+      {toast && (
+        <div className="sales-toast" role="status">
+          {toast}
+        </div>
+      )}
 
       {/* ADD CUSTOMER MODAL */}
       <AddCustomerModal
