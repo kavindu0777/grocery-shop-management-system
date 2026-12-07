@@ -1,4 +1,4 @@
-// Auto numbers SUP-007, ITM-011, CUS-005, INV-006, S-006 from number_sequences.
+// Auto numbers SUP-007, ITM-011, CUS-005, INV-006, BILL-006 from number_sequences.
 // MUST be called inside the same transaction as the INSERT that uses it:
 // FOR UPDATE makes a second cashier wait, so two bills never get the same number,
 // and if the save fails the number is rolled back too (no gaps).

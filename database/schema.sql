@@ -53,15 +53,15 @@ CREATE TABLE users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
--- number_sequences  (auto numbers: SUP-, ITM-, CUS-, INV-, S-)
+-- number_sequences  (auto numbers: SUP-, ITM-, CUS-, INV-, BILL-)
 -- core/numbers.js:  SELECT ... FOR UPDATE, add 1, save, all inside the
 -- same transaction as the record being created.
 -- ---------------------------------------------------------------------
 CREATE TABLE number_sequences (
-  name         VARCHAR(10)  NOT NULL,              -- 'SUP','ITM','CUS','INV','S'
+  name         VARCHAR(10)  NOT NULL,              -- 'SUP','ITM','CUS','INV','S' (S = sales bills, prefix BILL-)
   prefix       VARCHAR(10)  NOT NULL,              -- text before the number
   last_number  INT UNSIGNED NOT NULL DEFAULT 0,
-  pad_length   TINYINT UNSIGNED NOT NULL DEFAULT 3, -- INV-249 -> 3, S-011 -> 3
+  pad_length   TINYINT UNSIGNED NOT NULL DEFAULT 3, -- INV-249 -> 3, BILL-011 -> 3
   PRIMARY KEY (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -70,7 +70,7 @@ INSERT INTO number_sequences (name, prefix, last_number, pad_length) VALUES
   ('ITM', 'ITM-', 0, 3),
   ('CUS', 'CUS-', 0, 3),
   ('INV', 'INV-', 0, 3),
-  ('S',   'S-',   0, 3);
+  ('S',   'BILL-', 0, 3);
 
 -- ---------------------------------------------------------------------
 -- suppliers
@@ -199,7 +199,7 @@ CREATE TABLE supplier_payments (
 -- ---------------------------------------------------------------------
 CREATE TABLE sales (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  bill_no       VARCHAR(20)  NOT NULL,             -- S-011 (auto)
+  bill_no       VARCHAR(20)  NOT NULL,             -- BILL-011 (auto)
   customer_id   INT UNSIGNED NULL,
   sale_date     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   total_amount  DECIMAL(12,2) NOT NULL,

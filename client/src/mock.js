@@ -16,10 +16,10 @@ const db = {
   ],
   items: [
     { id: 1, code: 'ITM-001', name: 'Rice (Lanka)', supplierId: 1, supplierName: 'Lanka Distributors', unit: 'kg', buyingPrice: 240, sellingPrice: 280, stockQty: 197.75, lowStockAlert: 50, status: 'In Stock' },
-    { id: 4, code: 'ITM-004', name: 'Noodles (Prima)', supplierId: 2, supplierName: 'Prima Lanka', unit: 'pcs', buyingPrice: 70, sellingPrice: 90, stockQty: 290, lowStockAlert: 50, status: 'In Stock' },
+    { id: 4, code: 'ITM-004', name: 'Noodles (Prima) 80g', supplierId: 2, supplierName: 'Prima Lanka', unit: 'pcs', buyingPrice: 70, sellingPrice: 90, stockQty: 290, lowStockAlert: 50, status: 'In Stock' },
     { id: 6, code: 'ITM-006', name: 'Coconut Oil (Lanka)', supplierId: 1, supplierName: 'Lanka Distributors', unit: 'L', buyingPrice: 600, sellingPrice: 700, stockQty: 39.5, lowStockAlert: 10, status: 'In Stock' },
     { id: 8, code: 'ITM-008', name: 'Tea (Zesta) loose', supplierId: 4, supplierName: 'Zesta Lanka', unit: 'kg', buyingPrice: 5200, sellingPrice: 6000, stockQty: 10, lowStockAlert: 12, status: 'Low Stock' },
-    { id: 10, code: 'ITM-010', name: 'Milk Powder (Anchor)', supplierId: 4, supplierName: 'Zesta Lanka', unit: 'packet', buyingPrice: 950, sellingPrice: 1100, stockQty: -3, lowStockAlert: 10, status: 'Out of Stock' },
+    { id: 10, code: 'ITM-010', name: 'Milk Powder (Anchor) 400g', supplierId: 4, supplierName: 'Zesta Lanka', unit: 'packet', buyingPrice: 950, sellingPrice: 1100, stockQty: -3, lowStockAlert: 10, status: 'Out of Stock' },
   ],
   purchases: [
     { id: 1, invoiceNo: 'INV-001', supplierId: 1, supplierName: 'Lanka Distributors', purchaseDate: '2026-10-01', itemCount: 3, totalAmount: 104000, paidAmount: 80000, remainingAmount: 24000, status: 'Partially Paid', recordStatus: 'active' },
@@ -31,8 +31,8 @@ const db = {
     { id: 4, code: 'CUS-004', name: 'Sunil Jayasinghe', phone: '0764445566', address: 'No 21, Hill Street, Peradeniya', outstanding: 0, owes: false, lastPurchase: null },
   ],
   bills: [
-    { id: 3, billNo: 'S-003', time: '11:00', customerName: 'Nimal Fernando', quantity: 10.5, totalAmount: 5600, status: 'active' },
-    { id: 4, billNo: 'S-004', time: '12:00', customerName: 'Ishara Silva', quantity: 10, totalAmount: 900, status: 'active' },
+    { id: 3, billNo: 'BILL-003', time: '11:00', customerName: 'Nimal Fernando', quantity: 10.5, totalAmount: 5600, status: 'active' },
+    { id: 4, billNo: 'BILL-004', time: '12:00', customerName: 'Ishara Silva', quantity: 10, totalAmount: 900, status: 'active' },
   ],
 };
 
@@ -97,7 +97,7 @@ const routes = [
   ['GET', /^\/customers$/, () => ({ cards: { creditCustomers: 4, customersWhoOwe: 2, totalOutstanding: 5910 }, customers: db.customers })],
   ['GET', /^\/customers\/(\d+)$/, ([, id]) => ({
     ...(db.customers.find((c) => c.id === Number(id)) ?? notFound()),
-    creditBills: [{ billNo: 'S-002', date: '2026-10-21', billTotal: 910, paidAtSale: 400, creditAmount: 510 }],
+    creditBills: [{ billNo: 'BILL-002', date: '2026-10-21', billTotal: 910, paidAtSale: 400, creditAmount: 510 }],
     payments: [{ id: 1, paymentDate: '2026-10-25', amount: 200 }],
   })],
   ['POST', /^\/customers$/, (_m, { body }) => {
@@ -106,15 +106,15 @@ const routes = [
     return c;
   }],
 
-  ['GET', /^\/sales\/next-bill$/, () => ({ billNo: 'S-006' })],
+  ['GET', /^\/sales\/next-bill$/, () => ({ billNo: 'BILL-006' })],
   ['GET', /^\/sales$/, () => ({ bills: db.bills, summary: { bills: 2, quantity: 20.5, totalAmount: 6500 } })],
   ['GET', /^\/sales\/(\d+)$/, ([, id]) => ({
-    id: Number(id), billNo: 'S-002', dateTime: '2026-10-21 10:30:00', status: 'active',
+    id: Number(id), billNo: 'BILL-002', dateTime: '2026-10-21 10:30:00', status: 'active',
     customer: { id: 1, code: 'CUS-001', name: 'Kamal Perera' },
     items: [{ itemId: 1, name: 'Rice (Lanka)', quantityEntered: 250, unitEntered: 'g', unitPrice: 280, lineTotal: 70 }],
     totalAmount: 910, amountPaid: 400, balance: 510,
   })],
-  ['POST', /^\/sales$/, () => ({ id: ++nextId, billNo: 'S-006', totalAmount: 550, amountPaid: 400, balance: 150, customerOutstanding: 460 })],
+  ['POST', /^\/sales$/, () => ({ id: ++nextId, billNo: 'BILL-006', totalAmount: 550, amountPaid: 400, balance: 150, customerOutstanding: 460 })],
 
   ['GET', /^\/reports\/([\w-]+)$/, ([, type]) => ({
     title: `${type} report (mock)`, asOfToday: ['stock', 'low-stock', 'customer-due'].includes(type), from: today(), to: today(),

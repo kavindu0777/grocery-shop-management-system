@@ -32,7 +32,7 @@ Version: draft 1. Test data comes from `database/seed.sql`.
 - Item: `"In Stock"`, `"Low Stock"` (stock below the alert), `"Out of Stock"` (stock 0 or below)
 - Customer: `owes` is `true` when the outstanding balance is above 0.00. A balance of 0.00 means the customer owes nothing.
 
-**Auto numbers:** `SUP-001`, `ITM-001`, `CUS-001`, `INV-001`, `S-001`. Nobody types these.
+**Auto numbers:** `SUP-001`, `ITM-001`, `CUS-001`, `INV-001`, `BILL-001`. Nobody types these.
 
 ---
 
@@ -60,13 +60,19 @@ Returns:
   "totalPurchases": 314900,
   "profit": 1245,
   "customerDue": 5910,
+  "billCount": 4,
+  "purchaseCount": 5,
+  "purchaseUnpaid": 152400,
+  "profitMargin": 15.1,
+  "customersWhoOwe": 2,
+  "noCostItems": [],
   "graph": [
     { "date": "2026-10-20", "sales": 840, "purchases": 0 },
     { "date": "2026-10-21", "sales": 910, "purchases": 0 }
   ],
   "lowStock": [
     { "id": 8, "code": "ITM-008", "name": "Tea (Zesta) loose", "unit": "kg", "stockQty": 10, "lowStockAlert": 12 },
-    { "id": 10, "code": "ITM-010", "name": "Milk Powder (Anchor)", "unit": "packet", "stockQty": -3, "lowStockAlert": 10 }
+    { "id": 10, "code": "ITM-010", "name": "Milk Powder (Anchor) 400g", "unit": "packet", "stockQty": -3, "lowStockAlert": 10 }
   ]
 }
 ```
@@ -77,6 +83,12 @@ Rules:
 - `customerDue`: total outstanding of all customers **right now**. It ignores `from` and `to`.
 - `lowStock`: active items where `stockQty < lowStockAlert` **or** `stockQty <= 0`. It also ignores the date.
 - `graph`: one entry per day in the range that has sales or purchases.
+- Card explanations (shown under each card):
+  - `billCount`: active bills in the range. `purchaseCount`: active purchases in the range.
+  - `purchaseUnpaid`: what is still unpaid to suppliers for the purchases in the range.
+  - `profitMargin`: `profit / totalSales x 100`, 1 decimal (`0` when there are no sales).
+  - `customersWhoOwe`: customers with a balance above 0.00 right now (ignores the dates).
+  - `noCostItems`: `[{ code, name }]` of items sold in the range with `costPrice` 0 (sold before any purchase was entered). Their whole selling price counts as profit, so the UI shows a warning.
 
 ---
 
@@ -206,7 +218,7 @@ Returns:
 ```json
 { "id": 1, "code": "CUS-001", "name": "Kamal Perera", "phone": "0771112233", "address": "No 12, Main Street, Kandy",
   "outstanding": 310,
-  "creditBills": [ { "billNo": "S-002", "date": "2026-10-21", "billTotal": 910, "paidAtSale": 400, "creditAmount": 510 } ],
+  "creditBills": [ { "billNo": "BILL-002", "date": "2026-10-21", "billTotal": 910, "paidAtSale": 400, "creditAmount": 510 } ],
   "payments": [ { "id": 1, "paymentDate": "2026-10-25", "amount": 200 } ] }
 ```
 `creditBills` lists active bills where part of the amount was left unpaid. The UI shows credit bills and payments together, newest first.
@@ -227,7 +239,7 @@ How quantity and units work:
 - Example: Rice, 280 per kg, sold as 250 g -> `quantityBase` 0.25 -> line total 70.00, stock down 0.25 kg.
 
 ### GET /sales/next-bill
-Returns: `{ "billNo": "S-006" }` (preview only).
+Returns: `{ "billNo": "BILL-006" }` (preview only).
 
 ### POST /sales   (Complete Sale)
 Sends:
@@ -239,7 +251,7 @@ Sends:
 For a normal bill, send `"customerId": null` and `amountPaid` equal to the total.
 Returns:
 ```json
-{ "id": 6, "billNo": "S-006", "totalAmount": 550, "amountPaid": 400, "balance": 150, "customerOutstanding": 460 }
+{ "id": 6, "billNo": "BILL-006", "totalAmount": 550, "amountPaid": 400, "balance": 150, "customerOutstanding": 460 }
 ```
 `customerOutstanding` is the customer's total balance after this sale (`null` for a normal bill).
 Rules:
@@ -253,7 +265,7 @@ Rules:
 ### GET /sales?date=2026-10-22   (Sales History, right side)
 Returns:
 ```json
-{ "bills": [ { "id": 3, "billNo": "S-003", "time": "11:00", "quantity": 10.5, "totalAmount": 5600, "status": "active" } ],
+{ "bills": [ { "id": 3, "billNo": "BILL-003", "time": "11:00", "quantity": 10.5, "totalAmount": 5600, "status": "active" } ],
   "summary": { "bills": 1, "quantity": 10.5, "totalAmount": 5600 } }
 ```
 Cancelled bills are listed with `status: "cancelled"` but **not counted** in `summary`.
@@ -261,7 +273,7 @@ Cancelled bills are listed with `status: "cancelled"` but **not counted** in `su
 ### GET /sales/:id   (open a bill, print a bill)
 Returns:
 ```json
-{ "id": 2, "billNo": "S-002", "dateTime": "2026-10-21 10:30:00", "status": "active",
+{ "id": 2, "billNo": "BILL-002", "dateTime": "2026-10-21 10:30:00", "status": "active",
   "customer": { "id": 1, "code": "CUS-001", "name": "Kamal Perera" },
   "items": [ { "itemId": 1, "name": "Rice (Lanka)", "quantityEntered": 250, "unitEntered": "g",
                "unitPrice": 280, "lineTotal": 70 } ],
@@ -285,7 +297,7 @@ Returns:
 ```json
 { "title": "Sales Report", "asOfToday": false, "from": "2026-10-01", "to": "2026-10-31",
   "columns": [ { "key": "date", "label": "Date" }, { "key": "billNo", "label": "Bill No" } ],
-  "rows": [ { "date": "2026-10-20", "billNo": "S-001" } ],
+  "rows": [ { "date": "2026-10-20", "billNo": "BILL-001" } ],
   "totals": { "bills": 4, "totalAmount": 8250 } }
 ```
 The UI draws the table from `columns` and `rows`. **Export (PDF) and Print are done in the browser** from this data; no extra endpoint.

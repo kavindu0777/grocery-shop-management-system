@@ -34,6 +34,12 @@ export default function BillModal({ open, billId, onClose, onSaved }) {
     }
   }, [open, billId, loadBill]);
 
+  // Safety: never leave the print class behind when the popup closes.
+  useEffect(() => {
+    if (!open) document.body.classList.remove('print-bill');
+    return () => document.body.classList.remove('print-bill');
+  }, [open]);
+
   const cancelBill = async () => {
     if (!window.confirm(
       'Are you sure you want to cancel this bill? This action cannot be undone.'
@@ -74,6 +80,18 @@ export default function BillModal({ open, billId, onClose, onSaved }) {
 
   const isCancelled = bill?.status?.toLowerCase() === 'cancelled';
 
+  // Print only the bill. The body class switches on the print rules in
+  // Sales.css and is removed again when the print window closes.
+  const printBill = () => {
+    document.body.classList.add('print-bill');
+    const done = () => {
+      document.body.classList.remove('print-bill');
+      window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    window.print();
+  };
+
   return (
     <Modal
       open={open}
@@ -96,7 +114,7 @@ export default function BillModal({ open, billId, onClose, onSaved }) {
           <button
             type="button"
             className="primary"
-            onClick={() => window.print()}
+            onClick={printBill}
             disabled={!bill || loading}
           >
             <Printer size={16} />

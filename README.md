@@ -95,8 +95,8 @@ git checkout -b (use your own name)
 ## 4. Test data (from `database/seed.sql`)
 
 - Login: `owner` / `admin123`
-- Milk Powder has stock **-3** (sold before purchase entered) -> must show red / Out of Stock
+- Milk Powder (Anchor) 400g has stock **-3** (sold before purchase entered) -> must show red / Out of Stock
 - Tea loose is **Low Stock**
-- Bill **S-005** is cancelled -> must be ignored in all totals
+- Bill **BILL-005** is cancelled -> must be ignored in all totals
 - Kamal owes **310**, Nimal owes **5600**, Sunil has no purchases
 - To start again with clean test data: `cd server` then `npm run db:reset`
