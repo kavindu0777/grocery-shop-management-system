@@ -393,3 +393,33 @@
     min-width: 580px;
   }
 }
+
+/* ========================================
+   EDIT BUTTON (Actions column)
+======================================== */
+
+.supplier-table th.supplier-actions-col,
+.supplier-table td.supplier-actions-col {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.supplier-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #087caa;
+  background: white;
+  border: 1px solid #b9dcec;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.supplier-edit-btn:hover {
+  background: #e8f5fb;
+  border-color: #087caa;
+}

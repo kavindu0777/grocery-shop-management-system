@@ -31,7 +31,7 @@ export default function Layout() {
         </div>
         <nav>
           {LINKS.map(([to, label, Icon]) => (
-            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+            <NavLink key={to} to={to} end={to === '/'} title={label} className={({ isActive }) => (isActive ? 'active' : '')}>
               <Icon size={22} /> <span>{label}</span>
             </NavLink>
           ))}

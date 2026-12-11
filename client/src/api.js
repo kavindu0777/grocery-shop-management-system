@@ -96,6 +96,7 @@ export const api = {
   suppliers: {
     list: (filters) => get('/suppliers', filters),            // { search }
     create: (supplier) => post('/suppliers', supplier),        // { name, contactPerson, phone }
+    update: (id, supplier) => put(`/suppliers/${id}`, supplier), // { name, contactPerson, phone }
   },
 
   items: {
@@ -126,6 +127,7 @@ export const api = {
     list: (date) => get('/sales', { date }),                   // -> { bills, summary }
     get: (id) => get(`/sales/${id}`),
     create: (sale) => post('/sales', sale),                    // { customerId, amountPaid, items }
+    update: (id, sale) => put(`/sales/${id}`, sale),            // Edit Bill - same body as create
     cancel: (id) => post(`/sales/${id}/cancel`),
   },
 

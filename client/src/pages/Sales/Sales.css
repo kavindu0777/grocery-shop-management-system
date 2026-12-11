@@ -935,15 +935,15 @@
 .sales-step .sales-cart-wrap th:nth-child(2),
 .sales-step .sales-cart-wrap td:nth-child(2) { width: auto; }
 .sales-step .sales-cart-wrap th:nth-child(3),
-.sales-step .sales-cart-wrap td:nth-child(3) { width: 78px; }
+.sales-step .sales-cart-wrap td:nth-child(3) { width: 84px; }
 .sales-step .sales-cart-wrap th:nth-child(4),
-.sales-step .sales-cart-wrap td:nth-child(4) { width: 96px; }
+.sales-step .sales-cart-wrap td:nth-child(4) { width: 100px; }
 .sales-step .sales-cart-wrap th:nth-child(5),
-.sales-step .sales-cart-wrap td:nth-child(5) { width: 66px; }
+.sales-step .sales-cart-wrap td:nth-child(5) { width: 72px; }
 .sales-step .sales-cart-wrap th:nth-child(6),
-.sales-step .sales-cart-wrap td:nth-child(6) { width: 96px; }
+.sales-step .sales-cart-wrap td:nth-child(6) { width: 112px; }
 .sales-step .sales-cart-wrap th:nth-child(7),
-.sales-step .sales-cart-wrap td:nth-child(7) { width: 64px; text-align: center; }
+.sales-step .sales-cart-wrap td:nth-child(7) { width: 64px; text-align: center; text-overflow: clip; }
 
 .sales-step .sales-payment-card {
   margin-bottom: 0;
@@ -1094,4 +1094,662 @@
   .sales-side {
     position: static;
   }
+}
+
+/* ==========================================================
+   SECTION COLOURS - each part of the sale has its own colour
+   so the cashier can find it at a glance:
+     1 Customer  = blue
+     2 Products  = green
+     3 Payment   = orange
+     Sales History = grey (records, not part of the new bill)
+   ========================================================== */
+
+.step-customer  { --step-accent: #2563eb; --step-tint: #eff6ff; --step-line: #bfdbfe; }
+.step-products  { --step-accent: #059669; --step-tint: #ecfdf5; --step-line: #a7f3d0; }
+.step-payment   { --step-accent: #d97706; --step-tint: #fff7ed; --step-line: #fed7aa; }
+.sales-history-panel { --step-accent: #475569; --step-tint: #f1f5f9; --step-line: #cbd5e1; }
+
+.sales-step.step-customer,
+.sales-step.step-products,
+.sales-step.step-payment,
+.sales-history-panel {
+  border: 1px solid var(--step-line);
+  border-left: 5px solid var(--step-accent);
+  overflow: visible;
+}
+
+/* coloured title band at the top of each section */
+.sales-step.step-customer > .sales-step-title,
+.sales-step.step-products > .sales-step-title,
+.sales-step.step-payment > .sales-step-title,
+.sales-history-panel > .sales-section-heading {
+  margin: -0.8rem -0.9rem 0.2rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--step-tint);
+  border-bottom: 1px solid var(--step-line);
+  border-radius: 0 9px 0 0;
+}
+
+.sales-step.step-customer .sales-step-title h3,
+.sales-step.step-products .sales-step-title h3,
+.sales-step.step-payment .sales-step-title h3,
+.sales-history-panel .sales-section-heading h2 {
+  color: var(--step-accent);
+}
+
+.sales-step.step-customer .sales-step-number,
+.sales-step.step-products .sales-step-number,
+.sales-step.step-payment .sales-step-number {
+  background: var(--step-accent);
+  color: #fff;
+}
+
+/* history panel uses the panel padding, so match its band to it */
+.sales-history-panel > .sales-section-heading {
+  margin: -1rem -1.25rem 0.9rem;
+  padding: 0.75rem 1.25rem;
+  align-items: center;
+}
+
+/* bill table header in the products colour */
+.step-products .sales-cart-wrap th {
+  background: var(--step-tint);
+  color: #065f46;
+}
+
+/* customer "Previous Due" box in the customer colour */
+.step-customer .sales-previous-due {
+  background: var(--step-tint);
+  border-color: var(--step-line);
+}
+
+/* bill number: a clear badge */
+.new-sale-panel .sales-bill-number {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+/* payment: Total Amount is the most important number on the page */
+.sales-payment-panel .sales-payment-box.sales-total-box {
+  background: #1e293b;
+  border-color: #1e293b;
+}
+
+.sales-payment-panel .sales-payment-box.sales-total-box span {
+  color: #cbd5e1;
+}
+
+.sales-payment-panel .sales-payment-box.sales-total-box strong {
+  color: #fff;
+  font-size: 1.2rem;
+}
+
+.sales-payment-panel .sales-payment-box input {
+  border-color: var(--step-line);
+  font-weight: 600;
+}
+
+.sales-payment-panel .sales-payment-box input:focus {
+  outline: 2px solid var(--step-accent);
+  border-color: var(--step-accent);
+}
+
+/* Complete Sale: big and solid when it can be pressed */
+.sales-payment-panel .sales-complete:not(:disabled) {
+  font-size: 1rem;
+  box-shadow: 0 2px 8px rgb(5 150 105 / 30%);
+}
+
+/* daily summary boxes in the history colour */
+.sales-history-panel .sales-summary > div {
+  background: var(--step-tint);
+  border-color: var(--step-line);
+}
+
+/* ==========================================================
+   QUICK ADD - type the quantity right in the search results
+   [ name / code / stock ] [ price ] [ qty ][ unit ][ Add ]
+   ========================================================== */
+
+.sales-product-results .sales-product-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 0.8rem;
+}
+
+.sales-product-option .sales-product-details {
+  padding: 0.15rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sales-product-option .sales-product-details:hover strong {
+  color: var(--primary);
+}
+
+.sales-quick-add {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #a7f3d0;
+  border-radius: 7px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.sales-quick-add input {
+  width: 64px;
+  height: 34px;
+  padding: 0 0.45rem;
+  border: 0;
+  text-align: center;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: #fff;
+}
+
+.sales-quick-add input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.sales-quick-add select,
+.sales-quick-unit {
+  height: 34px;
+  padding: 0 0.4rem;
+  border: 0;
+  border-left: 1px solid #a7f3d0;
+  background: #ecfdf5;
+  color: #065f46;
+  font: inherit;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sales-quick-btn {
+  height: 34px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sales-quick-btn:hover {
+  background: var(--primary-hover);
+}
+
+.sales-product-search .sales-product-results {
+  max-height: 320px;
+}
+
+@media (max-width: 560px) {
+  .sales-product-results .sales-product-option {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sales-quick-add {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+/* line the quantity boxes up under each other */
+.sales-product-results .sales-product-price {
+  min-width: 6.5rem;
+  text-align: right;
+}
+
+/* bill table: a fixed unit is shown as text, not a one-option dropdown */
+.sales-unit-fixed {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* same width for the unit part, so every quantity box starts at the same place */
+.sales-quick-add select,
+.sales-quick-unit {
+  width: 62px;
+  justify-content: center;
+}
+
+/* ==========================================================
+   COMPLETE SALE ANIMATION
+   spinner on the button while saving, then a success card
+   with a check mark that draws itself (about 1.8 s)
+   ========================================================== */
+
+.sales-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgb(255 255 255 / 40%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: sales-spin 0.7s linear infinite;
+}
+
+@keyframes sales-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sale-done-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: rgb(15 23 42 / 45%);
+  cursor: pointer;
+  animation: sale-done-fade 0.2s ease-out;
+}
+
+.sale-done-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  min-width: 260px;
+  padding: 1.8rem 2.2rem 1.4rem;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
+  animation: sale-done-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.sale-done-card h3 {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  color: #047857;
+}
+
+.sale-done-bill {
+  margin: 0;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-weight: 700;
+}
+
+.sale-done-total {
+  margin: 0.2rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.sale-done-card small {
+  color: #64748b;
+}
+
+.sale-done-check {
+  width: 76px;
+  height: 76px;
+}
+
+.sale-done-check circle {
+  fill: #ecfdf5;
+  stroke: #059669;
+  stroke-width: 2.5;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: sale-done-draw 0.5s ease-out 0.1s forwards;
+}
+
+.sale-done-check path {
+  fill: none;
+  stroke: #059669;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: sale-done-draw 0.35s ease-out 0.55s forwards;
+}
+
+@keyframes sale-done-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes sale-done-pop {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sale-done-fade {
+  from { opacity: 0; }
+}
+
+/* people who turned off animations in their computer settings */
+@media (prefers-reduced-motion: reduce) {
+  .sale-done-overlay,
+  .sale-done-card,
+  .sales-spinner {
+    animation: none;
+  }
+  .sale-done-check circle,
+  .sale-done-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ==========================================================
+   LAYOUT v3 - left: find products (+ history)
+               right: the bill being built + payment (stays in view)
+   ========================================================== */
+
+.sales-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 1.05fr);
+}
+
+.sales-main {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.sales-side {
+  max-height: calc(100vh - 2rem);
+}
+
+.sales-payment-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sales-payment-panel .sales-step-title {
+  align-items: center;
+}
+
+.sales-bill-count {
+  margin-left: auto;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--step-line);
+  color: var(--step-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* the bill list: scrolls by itself when it gets long */
+.sales-bill-list {
+  min-height: 0;
+  max-height: 42vh;
+  overflow-y: auto;
+  border: 1px solid var(--step-line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.sales-bill-list table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.88rem;
+}
+
+.sales-bill-list th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.5rem 0.55rem;
+  background: var(--step-tint);
+  color: #9a3412;
+  font-size: 0.78rem;
+  text-align: left;
+  border-bottom: 1px solid var(--step-line);
+}
+
+.sales-bill-list td {
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+
+.sales-bill-list tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sales-bill-list th:nth-child(1),
+.sales-bill-list td:nth-child(1) { width: 30px; color: var(--muted); }
+.sales-bill-list th:nth-child(3),
+.sales-bill-list td:nth-child(3) { width: 128px; }
+.sales-bill-list th:nth-child(4),
+.sales-bill-list td:nth-child(4) { width: 112px; white-space: nowrap; }
+.sales-bill-list th:nth-child(5),
+.sales-bill-list td:nth-child(5) { width: 40px; text-align: center; }
+
+.sales-bill-list .num {
+  text-align: right;
+  font-weight: 700;
+}
+
+.sales-bill-list td.empty {
+  padding: 1.4rem 0.8rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.sales-bill-name {
+  display: block;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sales-bill-list td small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.sales-bill-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.sales-bill-qty input {
+  width: 58px;
+  height: 30px;
+  padding: 0 0.35rem;
+  border: 0;
+  text-align: center;
+  font: inherit;
+  font-weight: 600;
+}
+
+.sales-bill-qty input:focus {
+  outline: 2px solid var(--step-accent);
+  outline-offset: -2px;
+}
+
+.sales-bill-qty select,
+.sales-bill-qty .sales-unit-fixed {
+  height: 30px;
+  min-width: 52px;
+  padding: 0 0.3rem;
+  border: 0;
+  border-left: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font: inherit;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* a product just added flashes so the cashier sees it land */
+@keyframes sales-row-in {
+  0% { background: #fde68a; transform: translateX(14px); opacity: 0.3; }
+  30% { transform: none; opacity: 1; }
+  100% { background: transparent; }
+}
+
+.sales-bill-list tr.just-added td {
+  animation: sales-row-in 1.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sales-bill-list tr.just-added td {
+    animation: none;
+    background: #fef3c7;
+  }
+}
+
+/* one column on narrow screens / big zoom */
+@media (max-width: 1100px) {
+  .sales-layout {
+    grid-template-columns: 1fr;
+  }
+  /* order: New Sale, then the bill, then history */
+  .sales-main {
+    display: contents;
+  }
+  .new-sale-panel { order: 1; }
+  .sales-side { order: 2; }
+  .sales-history-panel { order: 3; }
+  .sales-side {
+    position: static;
+    max-height: none;
+  }
+  .sales-bill-list {
+    max-height: none;
+  }
+}
+
+/* ==========================================================
+   - / + QUANTITY BUTTONS (search results and bill rows)
+   ========================================================== */
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  height: 34px;
+  background: #fff;
+}
+
+.qty-stepper button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  padding: 0;
+  border: 0;
+  background: #f1f5f9;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.qty-stepper button:hover:not(:disabled) {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.qty-stepper button:disabled {
+  color: #cbd5e1;
+  cursor: default;
+}
+
+.sales-quick-add .qty-stepper input,
+.sales-bill-qty .qty-stepper input {
+  width: 46px;
+  height: 100%;
+  padding: 0 2px;
+  border: 0;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  text-align: center;
+  font: inherit;
+  font-weight: 700;
+  -moz-appearance: textfield;
+}
+
+/* hide the browser's own tiny arrows - the - / + buttons replace them */
+.qty-stepper input::-webkit-outer-spin-button,
+.qty-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.qty-stepper input:focus {
+  outline: 2px solid #059669;
+  outline-offset: -2px;
+}
+
+.sales-bill-qty .qty-stepper {
+  height: 30px;
+}
+
+.sales-bill-qty .qty-stepper button {
+  width: 24px;
+}
+
+.sales-bill-qty .qty-stepper input {
+  width: 40px;
+}
+
+/* bill column needs a bit more room for the buttons */
+.sales-bill-list th:nth-child(3),
+.sales-bill-list td:nth-child(3) { width: 150px; }
+
+/* ==========================================================
+   EDIT BILL MODE
+   ========================================================== */
+
+.new-sale-panel .sales-bill-number.is-editing {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.sales-edit-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #fcd34d;
+  border-left: 5px solid #d97706;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 0.85rem;
+  animation: sale-done-fade 0.25s ease-out;
+}
+
+.sales-edit-banner svg {
+  flex: none;
+}
+
+.sales-edit-banner button {
+  flex: none;
+  margin-left: auto;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #d97706;
+  border-radius: 6px;
+  background: #fff;
+  color: #b45309;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sales-edit-banner button:hover {
+  background: #fef3c7;
 }

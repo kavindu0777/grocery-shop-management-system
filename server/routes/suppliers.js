@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { pool, withTransaction } from '../db.js';
 import { nextNumber } from '../core/numbers.js';
 import { optionalText } from '../lib/validate.js';
+import { notFound } from '../lib/errors.js';
 
 const router = Router();
 
@@ -42,6 +43,19 @@ router.post('/', async (req, res) => {
   });
   const [[row]] = await pool.query(`${SELECT} WHERE s.id = ?`, [id]);
   res.status(201).json(toApi(row));
+});
+
+// PUT /suppliers/:id   (Edit Supplier) - the code (SUP-001) never changes
+router.put('/:id', async (req, res) => {
+  const id = z.coerce.number().int().positive().parse(req.params.id);
+  const body = supplierSchema.parse(req.body);
+  const [r] = await pool.query(
+    'UPDATE suppliers SET name = ?, contact_person = ?, phone = ? WHERE id = ? AND is_active = 1',
+    [body.name, body.contactPerson ?? null, body.phone, id],
+  );
+  if (r.affectedRows === 0) throw notFound('Supplier');
+  const [[row]] = await pool.query(`${SELECT} WHERE s.id = ?`, [id]);
+  res.json(toApi(row));
 });
 
 export default router;

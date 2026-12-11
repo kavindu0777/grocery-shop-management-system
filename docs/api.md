@@ -107,6 +107,11 @@ Sends: `{ "name": "Maliban Lanka", "contactPerson": "Mr. Dias", "phone": "077123
 Returns: the new supplier (same shape as above, with the generated `code`).
 Rules: `name` and `phone` required; `name` must be unique (`400` otherwise).
 
+### PUT /suppliers/:id
+Sends: `{ "name": "Maliban Lanka", "contactPerson": "Mr. Dias", "phone": "0771234567" }` (same as POST)
+Returns: the updated supplier.
+Rules: same as POST. The `code` (SUP-001) never changes. `404` if the supplier does not exist.
+
 ---
 
 ## 4. Items / Inventory (UI owner: Gayan)
@@ -281,6 +286,16 @@ Returns:
 ```
 `customer` is `null` for a normal bill. Print Bill is done in the browser from this data.
 
+### PUT /sales/:id   (Edit Bill)
+Sends: the same body as `POST /sales` (`customerId`, `amountPaid`, `items`).
+Returns: `{ id, billNo, totalAmount, amountPaid, balance, customerOutstanding }`, the same as POST.
+Rules:
+- The **bill number and date do not change**.
+- In one transaction: the old lines' stock goes back in (stock movement `sale_cancel`), the new lines are saved, and their stock goes out (`sale`).
+- Items that were already on the bill keep the **price they were sold at**. New items use today's selling price.
+- Same payment rules as POST: a normal bill must be paid in full, and Amount Paid cannot be more than the total.
+- `409` if the bill is cancelled. `404` if it does not exist.
+
 ### POST /sales/:id/cancel   (Cancel Bill)
 Sends: nothing.
 Returns: the same shape as `GET /sales/:id` with `status: "cancelled"`.
@@ -336,6 +351,6 @@ Defaults are used until the team decides. Tell the leader if you change one.
 1. **Can the cashier change the price on a bill?** The picture shows the price in a box. This contract uses the item's selling price and does not accept a price from the UI. If editing is wanted, add an optional `unitPrice` per line in `POST /sales`.
 2. **What does "Quantity" mean in Sales History?** Bills can mix kg, g and packets. This contract returns the sum of `quantityBase` as a plain number.
 3. **Cancel Bill after the customer paid it back.** If a credit bill is cancelled after the customer has paid some of that debt through Record Payment, the customer's balance could drop below 0. Default here: allowed. Option: block the cancel (`409`) when the balance would go below 0.00.
-4. **Edit and Inactive.** There is no edit or delete for suppliers and customers, and no "Inactive" in the UI. The database has `isActive` ready for later.
+4. **Edit and Inactive.** Suppliers can be edited (`PUT /suppliers/:id`). Customers have no edit yet, and nothing can be deleted or made inactive. The database has `isActive` ready for later.
 5. **Stock Adjust.** There is no way to remove damaged, expired or lost stock. It can be added later as a new `reason` in `stock_movements`.
 6. **Supplier's own bill number.** Only the system's `INV-` number is saved.

@@ -272,3 +272,54 @@ test('13. dashboard warns about items sold with no buying price', async () => {
   const d = (await api('GET', '/dashboard')).body;   // default = today
   assert.deepEqual(d.noCostItems, [{ code: it.code, name: 'Test Soap' }]);
 });
+
+test('14. edit supplier', async () => {
+  const r = await api('PUT', '/suppliers/1', { name: 'Lanka Distributors (Pvt) Ltd', contactPerson: 'Mr. K. Perera', phone: '0771112223' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.code, 'SUP-001');                     // code never changes
+  assert.equal(r.body.name, 'Lanka Distributors (Pvt) Ltd');
+  assert.equal(r.body.contactPerson, 'Mr. K. Perera');
+  assert.equal(r.body.phone, '0771112223');
+  const dup = await api('PUT', '/suppliers/1', { name: 'Prima Lanka', phone: '0771112223' });   // name taken
+  assert.equal(dup.status, 400);
+  assert.match(dup.body.error, /supplier/i);
+  assert.equal((await api('PUT', '/suppliers/1', { name: '', phone: '077' })).status, 400);
+  assert.equal((await api('PUT', '/suppliers/9999', { name: 'Nobody', phone: '077' })).status, 404);
+});
+
+test('15. edit bill: same number, stock moves back and out, old price kept', async () => {
+  const stock = async (itemId) => Number((await pool.query('SELECT stock_qty FROM items WHERE id = ?', [itemId]))[0][0].stock_qty);
+  const rice0 = await stock(1), biscuit0 = await stock(9);
+
+  const s = await api('POST', '/sales', { customerId: null, amountPaid: 560, items: [{ itemId: 1, quantity: 2, unit: 'kg' }] });
+  assert.equal(s.status, 201);
+  assert.equal(await stock(1), rice0 - 2);
+
+  // price of rice changes after the sale: the edited bill must keep 280
+  await pool.query('UPDATE items SET selling_price = 300 WHERE id = 1');
+  const e = await api('PUT', `/sales/${s.body.id}`, {
+    customerId: null, amountPaid: 640,
+    items: [{ itemId: 1, quantity: 1.5, unit: 'kg' }, { itemId: 9, quantity: 2, unit: 'packet' }],
+  });
+  await pool.query('UPDATE items SET selling_price = 280 WHERE id = 1');
+  assert.equal(e.status, 200);
+  assert.equal(e.body.billNo, s.body.billNo);               // same bill number
+  assert.equal(e.body.totalAmount, 640);                   // 1.5 x 280 + 2 x 110
+  assert.equal(await stock(1), rice0 - 1.5);
+  assert.equal(await stock(9), biscuit0 - 2);
+
+  // stock movements still add up to the stock
+  const [[bad]] = await pool.query(
+    `SELECT COUNT(*) AS n FROM items i
+     WHERE i.stock_qty <> (SELECT COALESCE(SUM(change_qty), 0) FROM stock_movements m WHERE m.item_id = i.id)`);
+  assert.equal(bad.n, 0);
+
+  const wrongPaid = await api('PUT', `/sales/${s.body.id}`, { customerId: null, amountPaid: 100, items: [{ itemId: 1, quantity: 1, unit: 'kg' }] });
+  assert.equal(wrongPaid.status, 400);
+
+  await api('POST', `/sales/${s.body.id}/cancel`);
+  const afterCancel = await api('PUT', `/sales/${s.body.id}`, { customerId: null, items: [{ itemId: 1, quantity: 1, unit: 'kg' }] });
+  assert.equal(afterCancel.status, 409);
+  assert.equal(await stock(1), rice0);                        // everything back after cancel
+  assert.equal(await stock(9), biscuit0);
+});

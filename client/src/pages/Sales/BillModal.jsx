@@ -1,11 +1,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
-import { Printer, Ban, X } from 'lucide-react';
+import { Printer, Ban, X, Pencil } from 'lucide-react';
 import { api } from '../../api';
 import Modal from '../../components/Modal/Modal';
 import { money, qty } from '../../lib/format';
 
-export default function BillModal({ open, billId, onClose, onSaved }) {
+export default function BillModal({ open, billId, onClose, onSaved, onEdit }) {
   const [bill, setBill] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -100,6 +100,17 @@ export default function BillModal({ open, billId, onClose, onSaved }) {
       size="lg"
       footer={
         <div className="bill-print-actions">
+          {bill && !isCancelled && onEdit && (
+            <button
+              type="button"
+              onClick={() => onEdit(bill)}
+              disabled={cancelling || loading}
+            >
+              <Pencil size={16} />
+              Edit Bill
+            </button>
+          )}
+
           {bill && !isCancelled && (
             <button
               type="button"

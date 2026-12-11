@@ -1,11 +1,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, Trash2, ReceiptText, UserPlus, X } from 'lucide-react';
+import { Search, Trash2, ReceiptText, UserPlus, X, Pencil } from 'lucide-react';
 import { api } from '../../api';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import AddCustomerModal from '../../components/AddCustomerModal/AddCustomerModal';
 import { money, qty, todayISO } from '../../lib/format';
 import BillModal from './BillModal';
+import QtyStepper from './QtyStepper';
 import './Sales.css';
 
 const getUnitOptions = (unit) => {
@@ -70,6 +71,10 @@ export default function Sales() {
   // Payment
   const [amountPaid, setAmountPaid] = useState('0.00');
 
+  // Editing a saved bill: { id, billNo, prices: { itemId: price sold at } }
+  const [editing, setEditing] = useState(null);
+  const editPaidRef = useRef(null); // amount paid to restore after the bill loads
+
   // Page feedback
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -129,6 +134,22 @@ export default function Sales() {
   // Product results float over the bill; close them the same way.
   const productBoxRef = useRef(null);
   const [productListOpen, setProductListOpen] = useState(false);
+  // quantity + unit typed next to each search result, before pressing Add
+  // the row added last flashes on the right, and the list scrolls to it
+  const [lastAdded, setLastAdded] = useState({ id: null, n: 0 });
+  const billListRef = useRef(null);
+
+  useEffect(() => {
+    if (!lastAdded.id) return;
+    billListRef.current
+      ?.querySelector('tr.just-added')
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [lastAdded]);
+
+  const [quickQty, setQuickQty] = useState({});
+  const getQuick = (item) => quickQty[item.id] ?? { quantity: '1', unit: item.unit };
+  const setQuick = (item, changes) =>
+    setQuickQty((current) => ({ ...current, [item.id]: { ...getQuick(item), ...changes } }));
 
   useEffect(() => {
     if (!productListOpen) return undefined;
@@ -162,8 +183,29 @@ export default function Sales() {
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
+  // "Sale completed" animation, shown for a moment before the bill opens
+  const [saleDone, setSaleDone] = useState(null); // { billNo, total, billId }
+  const saleDoneTimer = useRef(null);
+  const saleDoneBillId = useRef(null);
+
+  const finishSaleAnimation = () => {
+    clearTimeout(saleDoneTimer.current);
+    const id = saleDoneBillId.current;
+    saleDoneBillId.current = null;
+    setSaleDone(null);
+    if (id) setBillId(id);
+  };
+
+  useEffect(() => () => clearTimeout(saleDoneTimer.current), []);
+
   // Keep the payment amount equal to the bill total when items change.
   useEffect(() => {
+    if (editPaidRef.current !== null) {
+      // first total after opening a bill for editing: keep what was paid
+      setAmountPaid(Math.min(editPaidRef.current, total).toFixed(2));
+      editPaidRef.current = null;
+      return;
+    }
     setAmountPaid(total.toFixed(2));
   }, [total]);
 
@@ -261,16 +303,31 @@ export default function Sales() {
   }, [selectedDate]);
 
   // Add a product to the current bill.
-  const addToCart = (item) => {
+  const addToCart = (rawItem, quantity = 1, unit = rawItem.unit) => {
+    const oldPrice = editing?.prices[rawItem.id];
+    const item = oldPrice === undefined ? rawItem : { ...rawItem, sellingPrice: oldPrice };
     setError('');
     setMessage('');
+
+    const amount = Number(quantity);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      showToast('Enter a quantity greater than 0');
+      return;
+    }
 
     const alreadyInBill = cart.some((row) => row.item.id === item.id);
     showToast(
       alreadyInBill
-        ? `${item.name}: quantity increased`
-        : `${item.name} added to the bill`
+        ? `${item.name}: +${amount} ${unit}`
+        : `${amount} ${unit} of ${item.name} added to the bill`
     );
+    setLastAdded((last) => ({ id: item.id, n: last.n + 1 }));
+    // reset the box for this product back to 1
+    setQuickQty((current) => {
+      const next = { ...current };
+      delete next[item.id];
+      return next;
+    });
 
     setCart((current) => {
       const existing = current.find(
@@ -278,11 +335,14 @@ export default function Sales() {
       );
 
       if (existing) {
+        // same product already in the bill: add to it, in the row's unit
+        // (e.g. row in kg + 250 g -> +0.25 kg)
+        const added = (amount * getUnitFactor(unit)) / getUnitFactor(existing.unit);
         return current.map((row) =>
           row.item.id === item.id
             ? {
               ...row,
-              quantity: Number(row.quantity) + 1,
+              quantity: Number((Number(row.quantity) + added).toFixed(3)),
             }
             : row
         );
@@ -292,8 +352,8 @@ export default function Sales() {
         ...current,
         {
           item,
-          quantity: 1,
-          unit: item.unit,
+          quantity: amount,
+          unit,
         },
       ];
     });
@@ -319,6 +379,7 @@ export default function Sales() {
 
   // Clear the unsaved bill.
   const clearBill = () => {
+    setEditing(null);
     setCart([]);
     setAmountPaid('0.00');
     setSelectedCustomer('');
@@ -326,6 +387,41 @@ export default function Sales() {
     setCustomerDropdownOpen(false);
     setError('');
     setMessage('');
+  };
+
+  // Edit Bill: load a saved bill back into the form.
+  const startEdit = async (bill) => {
+    setBillId(null);
+    setError('');
+    setMessage('');
+    try {
+      const all = getItemArray(await api.items.list());
+      const byId = new Map(all.map((i) => [i.id, i]));
+      const prices = {};
+      const rows = bill.items.map((line) => {
+        prices[line.itemId] = Number(line.unitPrice);
+        const base = byId.get(line.itemId) ?? { id: line.itemId, name: line.name, unit: line.unitEntered };
+        return {
+          item: { ...base, sellingPrice: Number(line.unitPrice) },   // price it was sold at
+          quantity: Number(line.quantityEntered),
+          unit: line.unitEntered,
+        };
+      });
+
+      editPaidRef.current = Number(bill.amountPaid);
+      setEditing({ id: bill.id, billNo: bill.billNo, prices });
+      setCart(rows);
+      if (bill.customer) {
+        selectCustomer(bill.customer);
+      } else {
+        clearCustomer();
+      }
+      setSearch('');
+      setProductListOpen(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setError(err.message || 'Unable to open this bill for editing.');
+    }
   };
 
   // Select a registered customer.
@@ -414,26 +510,36 @@ export default function Sales() {
     }
 
     setSaving(true);
+    const billTotal = total;
 
     try {
-      const result = await api.sales.create({
-        customerId: selectedCustomer || null,
+      const payload = {
+        customerId: selectedCustomer ? Number(selectedCustomer) : null,
         amountPaid: Number(paid.toFixed(2)),
         items: cart.map((row) => ({
           itemId: row.item.id,
           quantity: Number(row.quantity),
           unit: row.unit,
         })),
-      });
+      };
+      const wasEdit = Boolean(editing);
+      const result = wasEdit
+        ? await api.sales.update(editing.id, payload)
+        : await api.sales.create(payload);
+      setEditing(null);
 
       setCart([]);
       setAmountPaid('0.00');
       setSelectedCustomer('');
       setCustomerSearch('');
       setCustomerDropdownOpen(false);
+      setSearch('');
+      setProductListOpen(false);
 
       setMessage(
-        `Sale completed successfully. Bill ${result.billNo} created.`
+        wasEdit
+          ? `Bill ${result.billNo} updated successfully.`
+          : `Sale completed successfully. Bill ${result.billNo} created.`
       );
 
       await Promise.allSettled([
@@ -442,9 +548,10 @@ export default function Sales() {
         loadCustomers(),
       ]);
 
-      if (result.id) {
-        setBillId(result.id);
-      }
+      // play the success animation, then open the bill
+      saleDoneBillId.current = result.id;
+      setSaleDone({ billNo: result.billNo, total: billTotal, edited: wasEdit });
+      saleDoneTimer.current = setTimeout(finishSaleAnimation, 1800);
     } catch (err) {
       setError(err.message || 'Unable to complete the sale.');
     } finally {
@@ -485,18 +592,30 @@ export default function Sales() {
       )}
 
       <div className="sales-layout">
+        <div className="sales-main">
         {/* NEW SALE */}
         <section className="panel new-sale-panel">
           <div className="sales-section-heading">
             <h2>New Sale</h2>
 
-            <span className="sales-bill-number">
-              {nextBill || 'Loading...'}
+            <span className={`sales-bill-number ${editing ? 'is-editing' : ''}`}>
+              {editing ? `Editing ${editing.billNo}` : nextBill || 'Loading...'}
             </span>
           </div>
 
+          {editing && (
+            <div className="sales-edit-banner" role="status">
+              <Pencil size={16} />
+              <span>
+                You are editing <strong>{editing.billNo}</strong>. Change the items, customer or amount paid,
+                then press <strong>Save Changes</strong>. Stock is corrected automatically.
+              </span>
+              <button type="button" onClick={clearBill}>Cancel Edit</button>
+            </div>
+          )}
+
           {/* STEP 1 - CUSTOMER */}
-          <div className="sales-step">
+          <div className="sales-step step-customer">
             <div className="sales-step-title">
               <span className="sales-step-number">1</span>
               <div>
@@ -597,7 +716,7 @@ export default function Sales() {
           </div>
 
           {/* STEP 2 - PRODUCTS */}
-          <div className="sales-step">
+          <div className="sales-step step-products">
             <div className="sales-step-title">
               <span className="sales-step-number">2</span>
               <div>
@@ -637,195 +756,72 @@ export default function Sales() {
                 )}
 
                 {!loadingProducts &&
-                  products.map((item) => (
-                    <button
-                      type="button"
-                      className="sales-product-option"
-                      key={item.id}
-                      onClick={() => addToCart(item)}
-                    >
-                      <span className="sales-product-details">
-                        <strong>{item.name}</strong>
-                        <small>
-                          {item.code} · {item.unit}
-                          {item.stockQty !== undefined &&
-                            ` · Stock: ${qty(item.stockQty, item.unit)}`}
-                        </small>
-                      </span>
+                  products.map((item) => {
+                    const quick = getQuick(item);
+                    const units = getUnitOptions(item.unit);
+                    const add = () => addToCart(item, quick.quantity, quick.unit);
 
-                      <span className="sales-product-price">
-                        {money(item.sellingPrice)}
-                      </span>
-                    </button>
-                  ))}
-              </div>
-            )}
-          </div>
-
-          {/* BILL ITEMS TABLE */}
-          <div className="table-wrap sales-cart-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Item Name</th>
-                  <th>Qty</th>
-                  <th>Unit Price</th>
-                  <th>Unit</th>
-                  <th className="num">Total</th>
-                  <th aria-label="Remove item"></th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {cart.length === 0 ? (
-                  <tr>
-                    <td colSpan="7" className="empty">
-                      Search and select products to add them to this bill.
-                    </td>
-                  </tr>
-                ) : (
-                  cart.map((row, index) => (
-                    <tr key={row.item.id}>
-                      <td>{index + 1}</td>
-
-                      <td className="sales-item-name">
-                        {row.item.name}
-                      </td>
-
-                      <td>
-                        <input
-                          className="sales-quantity"
-                          type="number"
-                          min="0.001"
-                          step="any"
-                          value={row.quantity}
-                          onChange={(e) =>
-                            updateCartRow(row.item.id, {
-                              quantity: e.target.value,
-                            })
-                          }
-                          aria-label={`Quantity for ${row.item.name}`}
-                        />
-                      </td>
-
-                      <td>{money(row.item.sellingPrice)}</td>
-
-                      <td>
-                        <select
-                          className="sales-unit"
-                          value={row.unit}
-                          onChange={(e) =>
-                            updateCartRow(row.item.id, {
-                              unit: e.target.value,
-                            })
-                          }
-                          aria-label={`Unit for ${row.item.name}`}
-                        >
-                          {getUnitOptions(row.item.unit).map((unit) => (
-                            <option key={unit} value={unit}>
-                              {unit}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-
-                      <td className="num">
-                        {money(getLineTotal(row))}
-                      </td>
-
-                      <td>
+                    return (
+                      <div className="sales-product-option" key={item.id}>
+                        {/* clicking the name adds the quantity in the box */}
                         <button
                           type="button"
-                          className="sales-remove"
-                          aria-label={`Remove ${row.item.name}`}
-                          onClick={() => removeFromCart(row.item.id)}
+                          className="sales-product-details"
+                          onClick={add}
                         >
-                          <Trash2 size={17} />
+                          <strong>{item.name}</strong>
+                          <small>
+                            {item.code} · {item.unit}
+                            {item.stockQty !== undefined &&
+                              ` · Stock: ${qty(item.stockQty, item.unit)}`}
+                          </small>
                         </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+
+                        <span className="sales-product-price">
+                          {money(item.sellingPrice)}
+                        </span>
+
+                        <span className="sales-quick-add">
+                          <QtyStepper
+                            value={quick.quantity}
+                            unit={quick.unit}
+                            onChange={(q) => setQuick(item, { quantity: q })}
+                            onEnter={add}
+                            label={item.name}
+                          />
+
+                          {units.length > 1 ? (
+                            <select
+                              value={quick.unit}
+                              onChange={(e) => setQuick(item, { unit: e.target.value })}
+                              aria-label={`Unit for ${item.name}`}
+                            >
+                              {units.map((u) => (
+                                <option key={u} value={u}>{u}</option>
+                              ))}
+                            </select>
+                          ) : (
+                            <span className="sales-quick-unit">{item.unit}</span>
+                          )}
+
+                          <button
+                            type="button"
+                            className="sales-quick-btn"
+                            onClick={add}
+                          >
+                            Add
+                          </button>
+                        </span>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
           </div>
 
           </div>
 
         </section>
-
-        <div className="sales-side">
-          {/* STEP 3 - PAYMENT (right side, always visible) */}
-          <section className="panel sales-step sales-payment-panel">
-            <div className="sales-step-title">
-              <span className="sales-step-number">3</span>
-              <div>
-                <h3>Payment</h3>
-                <p>Check the total, enter the amount paid, then complete the sale.</p>
-              </div>
-            </div>
-          <div className="sales-payment-card">
-            <div className="sales-payment-box">
-              <span>Total Amount</span>
-              <strong>{money(total)}</strong>
-            </div>
-
-            <label className="sales-payment-box">
-              <span>Amount Paid</span>
-
-              <input
-                type="number"
-                min="0"
-                max={total}
-                step="0.01"
-                value={amountPaid}
-                onChange={(e) => setAmountPaid(e.target.value)}
-                disabled={cart.length === 0}
-              />
-            </label>
-
-            <div className="sales-payment-box">
-              <span>Balance</span>
-              <strong>{money(balance)}</strong>
-            </div>
-          </div>
-
-          {balance > 0 && selectedCustomer && (
-            <small className="sales-credit-note">
-              The unpaid amount will be added to this customer's due balance.
-            </small>
-          )}
-
-          {balance > 0 && !selectedCustomer && (
-            <small className="sales-warning-note">
-              Select a customer to complete this credit sale.
-            </small>
-          )}
-
-          {/* BILL ACTIONS */}
-          <div className="sales-actions">
-            <button
-              type="button"
-              className="primary sales-complete"
-              onClick={completeSale}
-              disabled={saving || cart.length === 0}
-            >
-              <ReceiptText size={18} />
-              {saving ? 'Saving...' : 'Complete Sale'}
-            </button>
-
-            <button
-              type="button"
-              className="sales-clear"
-              onClick={clearBill}
-              disabled={saving || cart.length === 0}
-            >
-              <Trash2 size={17} />
-              Clear Bill
-            </button>
-          </div>
-          </section>
 
         {/* SALES HISTORY */}
         <section className="panel sales-history-panel">
@@ -925,6 +921,160 @@ export default function Sales() {
           </div>
         </section>
         </div>
+
+        <div className="sales-side">
+          {/* STEP 3 - PAYMENT (right side, always visible) */}
+          <section className="panel sales-step step-payment sales-payment-panel">
+            <div className="sales-step-title">
+              <span className="sales-step-number">3</span>
+              <div>
+                <h3>Bill &amp; Payment</h3>
+                <p>Check the items, enter the amount paid, then complete the sale.</p>
+              </div>
+              <span className="sales-bill-count">
+                {cart.length} {cart.length === 1 ? 'item' : 'items'}
+              </span>
+            </div>
+
+          {/* BILL ITEMS - every product added shows up here */}
+          <div className="sales-bill-list" ref={billListRef}>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th className="num">Total</th>
+                  <th aria-label="Remove item"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {cart.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="empty">
+                      No items yet. Search a product on the left and press Add.
+                    </td>
+                  </tr>
+                ) : (
+                  cart.map((row, index) => {
+                    const units = getUnitOptions(row.item.unit);
+                    const isNew = lastAdded.id === row.item.id;
+                    return (
+                      <tr
+                        key={isNew ? `${row.item.id}-${lastAdded.n}` : row.item.id}
+                        className={isNew ? 'just-added' : undefined}
+                      >
+                        <td>{index + 1}</td>
+                        <td>
+                          <span className="sales-bill-name">{row.item.name}</span>
+                          <small>{money(row.item.sellingPrice)} / {row.item.unit}</small>
+                        </td>
+                        <td>
+                          <span className="sales-bill-qty">
+                            <QtyStepper
+                              value={row.quantity}
+                              unit={row.unit}
+                              onChange={(q) => updateCartRow(row.item.id, { quantity: q })}
+                              label={row.item.name}
+                            />
+                            {units.length === 1 ? (
+                              <span className="sales-unit-fixed">{row.unit}</span>
+                            ) : (
+                              <select
+                                value={row.unit}
+                                onChange={(e) =>
+                                  updateCartRow(row.item.id, { unit: e.target.value })
+                                }
+                                aria-label={`Unit for ${row.item.name}`}
+                              >
+                                {units.map((unit) => (
+                                  <option key={unit} value={unit}>{unit}</option>
+                                ))}
+                              </select>
+                            )}
+                          </span>
+                        </td>
+                        <td className="num">{money(getLineTotal(row))}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="sales-remove"
+                            aria-label={`Remove ${row.item.name}`}
+                            onClick={() => removeFromCart(row.item.id)}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="sales-payment-card">
+            <div className="sales-payment-box sales-total-box">
+              <span>Total Amount</span>
+              <strong>{money(total)}</strong>
+            </div>
+
+            <label className="sales-payment-box">
+              <span>Amount Paid</span>
+
+              <input
+                type="number"
+                min="0"
+                max={total}
+                step="0.01"
+                value={amountPaid}
+                onChange={(e) => setAmountPaid(e.target.value)}
+                disabled={cart.length === 0}
+              />
+            </label>
+
+            <div className="sales-payment-box">
+              <span>Balance</span>
+              <strong>{money(balance)}</strong>
+            </div>
+          </div>
+
+          {balance > 0 && selectedCustomer && (
+            <small className="sales-credit-note">
+              The unpaid amount will be added to this customer's due balance.
+            </small>
+          )}
+
+          {balance > 0 && !selectedCustomer && (
+            <small className="sales-warning-note">
+              Select a customer to complete this credit sale.
+            </small>
+          )}
+
+          {/* BILL ACTIONS */}
+          <div className="sales-actions">
+            <button
+              type="button"
+              className="primary sales-complete"
+              onClick={completeSale}
+              disabled={saving || cart.length === 0}
+            >
+              {saving ? <span className="sales-spinner" aria-hidden="true" /> : <ReceiptText size={18} />}
+              {saving ? 'Saving...' : editing ? 'Save Changes' : 'Complete Sale'}
+            </button>
+
+            <button
+              type="button"
+              className="sales-clear"
+              onClick={clearBill}
+              disabled={saving || cart.length === 0}
+            >
+              <Trash2 size={17} />
+              {editing ? 'Cancel Edit' : 'Clear Bill'}
+            </button>
+          </div>
+          </section>
+
+        </div>
       </div>
 
       {toast && (
@@ -940,12 +1090,29 @@ export default function Sales() {
         onSaved={handleCustomerSaved}
       />
 
+      {/* SALE COMPLETED ANIMATION (click to skip) */}
+      {saleDone && (
+        <div className="sale-done-overlay" onClick={finishSaleAnimation} role="status">
+          <div className="sale-done-card">
+            <svg className="sale-done-check" viewBox="0 0 52 52" aria-hidden="true">
+              <circle cx="26" cy="26" r="24" />
+              <path d="M15 27 l7 7 l15 -16" />
+            </svg>
+            <h3>{saleDone.edited ? 'Bill Updated' : 'Sale Completed'}</h3>
+            <p className="sale-done-bill">{saleDone.billNo}</p>
+            <p className="sale-done-total">{money(saleDone.total)}</p>
+            <small>Opening the bill...</small>
+          </div>
+        </div>
+      )}
+
       {/* BILL DETAILS MODAL */}
       <BillModal
         open={Boolean(billId)}
         billId={billId}
         onClose={closeBill}
         onSaved={handleBillSaved}
+        onEdit={startEdit}
       />
     </div>
   );

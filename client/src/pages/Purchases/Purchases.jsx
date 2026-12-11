@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../api';
 import AddPurchaseModal from './AddPurchaseModal';
 import PurchaseDetailsModal from './PurchaseDetailsModal';
+import StatusMultiSelect from './StatusMultiSelect';
 import './Purchases.css';
 
 const money = value =>
@@ -51,6 +52,7 @@ export default function Purchases() {
   const [endDate, setEndDate] = useState('');
   const [supplierFilter, setSupplierFilter] = useState('');
   const [invoiceSearch, setInvoiceSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState([]); // e.g. ['Partially Paid', 'Not Paid']
 
   const [open, setOpen] = useState(null);
   const [selectedPurchaseId, setSelectedPurchaseId] = useState(null);
@@ -100,10 +102,14 @@ export default function Purchases() {
       const matchesInvoice = !invoiceSearch ||
         invoice.includes(invoiceSearch.toLowerCase());
 
+      const matchesStatus = statusFilter.length === 0 ||
+        statusFilter.includes(getStatus(purchase));
+
       return matchesStart && matchesEnd &&
-        matchesSupplier && matchesInvoice;
+        matchesSupplier && matchesInvoice && matchesStatus;
     });
   }, [
+    statusFilter,
     purchases,
     startDate,
     endDate,
@@ -120,6 +126,7 @@ export default function Purchases() {
     setEndDate('');
     setSupplierFilter('');
     setInvoiceSearch('');
+    setStatusFilter([]);
   };
 
   const refreshDetails = async () => {
@@ -175,6 +182,11 @@ export default function Purchases() {
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="filter-field status-filter">
+          <label>Payment Status</label>
+          <StatusMultiSelect value={statusFilter} onChange={setStatusFilter} />
         </div>
 
         <div className="filter-field invoice-filter">

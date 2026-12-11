@@ -137,6 +137,76 @@ router.post('/', async (req, res) => {
   });
 });
 
+// PUT /sales/:id   (Edit Bill) - same body as POST. Keeps the bill number and date.
+// In ONE transaction: put the old lines' stock back, save the new lines, take their stock out.
+// Items that were already on the bill keep the price they were sold at; new items use today's price.
+router.put('/:id', async (req, res) => {
+  const saleId = id.parse(req.params.id);
+  const body = saleSchema.parse(req.body);
+
+  await withTransaction(async (conn) => {
+    const [[s]] = await conn.query('SELECT id, status, customer_id FROM sales WHERE id = ? FOR UPDATE', [saleId]);
+    if (!s) throw notFound('Bill');
+    if (s.status === 'cancelled') throw new AppError(409, 'A cancelled bill cannot be edited');
+
+    // lock the old and the new customer (in id order) so payments can't clash
+    const customerIds = [...new Set([s.customer_id, body.customerId].filter(Boolean))].sort((a, b) => a - b);
+    for (const cid of customerIds) {
+      const [[c]] = await conn.query('SELECT id, is_active FROM customers WHERE id = ? FOR UPDATE', [cid]);
+      if (!c || (cid === body.customerId && !c.is_active)) throw notFound('Customer');
+    }
+
+    const [oldLines] = await conn.query(
+      'SELECT item_id, quantity_base, unit_price, cost_price FROM sale_items WHERE sale_id = ?', [saleId]);
+    const oldPrice = new Map(oldLines.map((l) => [l.item_id, l]));
+    const items = await lockItems(conn, [...oldLines.map((l) => l.item_id), ...body.items.map((l) => l.itemId)]);
+
+    let totalCents = 0;
+    const lines = body.items.map((l) => {
+      const item = items.get(l.itemId);
+      const old = oldPrice.get(l.itemId);
+      if (!item || (!item.is_active && !old)) throw notFound(`Item ${l.itemId}`);
+      const q = toBaseQuantity(item, l.quantity, l.unit);
+      const unitPrice = old ? old.unit_price : item.selling_price;
+      const lineCents = lineTotalCents(toCents(unitPrice), q.baseMilli);
+      totalCents += lineCents;
+      return { itemId: item.id, ...q, lineCents, unitPrice, costPrice: old ? old.cost_price : item.buying_price };
+    });
+
+    const paidCents = body.amountPaid === undefined
+      ? (body.customerId ? 0 : totalCents)
+      : toCents(body.amountPaid);
+    if (paidCents > totalCents) throw new AppError(400, 'Amount Paid cannot be more than the total');
+    if (!body.customerId && paidCents !== totalCents) {
+      throw new AppError(400, 'A normal bill must be paid in full. Select a customer to sell on credit');
+    }
+
+    // 1. old lines: stock back in
+    for (const l of oldLines) await changeStock(conn, l.item_id, l.quantity_base, 'sale_cancel', saleId);
+    await conn.query('DELETE FROM sale_items WHERE sale_id = ?', [saleId]);
+
+    // 2. new lines: saved and stock out
+    for (const l of lines) {
+      await conn.query(
+        `INSERT INTO sale_items
+           (sale_id, item_id, quantity_entered, unit_entered, quantity_base, unit_price, cost_price, line_total)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [saleId, l.itemId, milliToStr(l.enteredMilli), l.unit, milliToStr(l.baseMilli), l.unitPrice, l.costPrice, centsToStr(l.lineCents)]);
+      await changeStock(conn, l.itemId, -fromMilli(l.baseMilli), 'sale', saleId);
+    }
+
+    // 3. bill totals (bill_no and sale_date stay the same)
+    await conn.query('UPDATE sales SET customer_id = ?, total_amount = ?, amount_paid = ? WHERE id = ?',
+      [body.customerId ?? null, centsToStr(totalCents), centsToStr(paidCents), saleId]);
+  });
+
+  const s = await getSale(pool, saleId);
+  res.json({
+    id: s.id, billNo: s.billNo, totalAmount: s.totalAmount, amountPaid: s.amountPaid, balance: s.balance,
+    customerOutstanding: s.customer ? await outstandingOf(pool, s.customer.id) : null,
+  });
+});
+
 // POST /sales/:id/cancel   (Cancel Bill)
 // api.md open question 3 - default: allowed even if the balance goes below 0.
 router.post('/:id/cancel', async (req, res) => {
