@@ -8,7 +8,10 @@ export default function AddSupplierModal({
   onClose,
   onSaved,
   nextCode = 'SUP-001',
+  supplier = null,            // pass a supplier to edit it; leave empty to add a new one
 }) {
+  const isEdit = Boolean(supplier);
+
   const [form, setForm] = useState({
     name: '',
     contactPerson: '',
@@ -21,19 +24,20 @@ export default function AddSupplierModal({
   useEffect(() => {
     if (open) {
       setForm({
-        name: '',
-        contactPerson: '',
-        phone: '',
+        name: supplier?.name ?? '',
+        contactPerson: supplier?.contactPerson ?? '',
+        phone: supplier?.phone ?? '',
       });
       setError('');
     }
-  }, [open]);
+  }, [open, supplier]);
 
   const updateField = (field, value) => {
     setForm(previous => ({
       ...previous,
       [field]: value,
     }));
+    setError('');
   };
 
   const handleSubmit = async event => {
@@ -52,11 +56,10 @@ export default function AddSupplierModal({
     try {
       setSaving(true);
 
-      const response = await api.suppliers.create({
-        name,
-        contactPerson,
-        phone,
-      });
+      const data = { name, contactPerson, phone };
+      const response = isEdit
+        ? await api.suppliers.update(supplier.id, data)
+        : await api.suppliers.create(data);
 
       const savedSupplier = response?.data ?? response;
 
@@ -66,7 +69,7 @@ export default function AddSupplierModal({
       setError(
         err?.response?.data?.message ||
         err.message ||
-        'Unable to add supplier. Please try again.'
+        (isEdit ? 'Unable to save changes.' : 'Unable to add supplier.') + ' Please try again.'
       );
     } finally {
       setSaving(false);
@@ -76,7 +79,7 @@ export default function AddSupplierModal({
   return (
     <Modal
       open={open}
-      title="Add New Supplier"
+      title={isEdit ? 'Edit Supplier' : 'Add New Supplier'}
       onClose={onClose}
       size="sm"
       footer={
@@ -96,7 +99,7 @@ export default function AddSupplierModal({
             className="supplier-btn supplier-btn-primary"
             disabled={saving}
           >
-            {saving ? 'Saving...' : '+ Add Supplier'}
+            {saving ? 'Saving...' : isEdit ? 'Save Changes' : '+ Add Supplier'}
           </button>
         </>
       }
@@ -107,15 +110,17 @@ export default function AddSupplierModal({
         onSubmit={handleSubmit}
       >
         <p className="supplier-modal-description">
-          Add supplier details to use in purchases
+          {isEdit
+            ? 'Update the supplier details. The supplier code cannot be changed.'
+            : 'Add supplier details to use in purchases'}
         </p>
 
         <div className="supplier-form-field">
           <label>Supplier Code</label>
 
           <div className="supplier-generated-code">
-            <span>{nextCode}</span>
-            <small>Auto Generated</small>
+            <span>{isEdit ? supplier.code : nextCode}</span>
+            <small>{isEdit ? 'Fixed' : 'Auto Generated'}</small>
           </div>
         </div>
 

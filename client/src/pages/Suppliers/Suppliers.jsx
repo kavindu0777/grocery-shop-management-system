@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pencil } from 'lucide-react';
 import { api } from '../../api';
 import AddSupplierModal from './AddSupplierModal';
 import './Suppliers.css';
@@ -38,6 +39,7 @@ export default function Supplier() {
   const [statusFilter, setStatusFilter] = useState('all');
 
   const [openAddModal, setOpenAddModal] = useState(false);
+  const [editingSupplier, setEditingSupplier] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -216,19 +218,20 @@ const filteredSuppliers = useMemo(() => {
                 <th>Supplier Code ↕</th>
                 <th>Contact Person ↕</th>
                 <th>Phone ↕</th>
+                <th className="supplier-actions-col">Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="4" className="supplier-empty">
+                  <td colSpan="5" className="supplier-empty">
                     Loading suppliers...
                   </td>
                 </tr>
               ) : displayedSuppliers.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="supplier-empty">
+                  <td colSpan="5" className="supplier-empty">
                     No suppliers found.
                   </td>
                 </tr>
@@ -251,6 +254,17 @@ const filteredSuppliers = useMemo(() => {
 
                     <td>
                       {supplier.phone ?? supplier.phoneNumber ?? '-'}
+                    </td>
+
+                    <td className="supplier-actions-col">
+                      <button
+                        type="button"
+                        className="supplier-edit-btn"
+                        onClick={() => setEditingSupplier(supplier)}
+                        aria-label={`Edit ${supplier.name ?? 'supplier'}`}
+                      >
+                        <Pencil size={14} /> Edit
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -295,6 +309,14 @@ const filteredSuppliers = useMemo(() => {
         onClose={() => setOpenAddModal(false)}
         onSaved={handleSupplierSaved}
         nextCode={nextCode}
+      />
+
+      {/* Edit supplier modal (same form, filled with the selected supplier) */}
+      <AddSupplierModal
+        open={Boolean(editingSupplier)}
+        supplier={editingSupplier}
+        onClose={() => setEditingSupplier(null)}
+        onSaved={loadSuppliers}
       />
 
     </div>

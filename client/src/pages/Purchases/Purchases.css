@@ -99,7 +99,7 @@
 
 .purchase-filters {
   display: grid;
-  grid-template-columns: 1.35fr 0.9fr 1.25fr auto;
+  grid-template-columns: 1.35fr 0.9fr 0.8fr 1.1fr auto;
   gap: 12px;
   align-items: end;
   background: white;
@@ -623,4 +623,106 @@
     flex-direction: column;
     align-items: stretch;
   }
+}
+
+/* ========================================
+   PAYMENT STATUS - tick more than one
+======================================== */
+
+.status-multi {
+  position: relative;
+}
+
+.status-multi-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #dbe3ef;
+  border-radius: 4px;
+  background: white;
+  color: #0f172a;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.status-multi-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-multi-button[aria-expanded='true'],
+.status-multi-button:focus-visible {
+  border-color: #0782b2;
+  box-shadow: 0 0 0 2px rgba(8, 124, 170, 0.1);
+  outline: none;
+}
+
+.status-multi-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  min-width: 100%;
+  padding: 6px;
+  background: white;
+  border: 1px solid #dbe3ef;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+
+.status-multi-option {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 4px;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.status-multi-option:hover {
+  background: #f1f5f9;
+}
+
+.status-multi-option input {
+  width: 15px !important;
+  height: 15px !important;
+  margin: 0;
+  accent-color: #087caa;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.status-dot-paid { background: #10b981; }
+.status-dot-partially-paid { background: #f59e0b; }
+.status-dot-not-paid { background: #ef4444; }
+
+.status-multi-clear {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px;
+  border: 0;
+  border-top: 1px solid #eef2f7;
+  background: none;
+  color: #087caa;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.status-multi-clear:disabled {
+  color: #94a3b8;
+  cursor: default;
 }

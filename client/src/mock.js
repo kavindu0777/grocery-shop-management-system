@@ -64,6 +64,7 @@ const routes = [
     db.suppliers.unshift(s);
     return s;
   }],
+  ['PUT', /^\/suppliers\/(\d+)$/, ([, id], { body }) => Object.assign(db.suppliers.find((s) => s.id === Number(id)) ?? notFound(), body)],
 
   ['GET', /^\/items$/, (_m, { query = {} }) => {
     const status = { in: 'In Stock', low: 'Low Stock', out: 'Out of Stock' }[query.status];
@@ -115,6 +116,7 @@ const routes = [
     totalAmount: 910, amountPaid: 400, balance: 510,
   })],
   ['POST', /^\/sales$/, () => ({ id: ++nextId, billNo: 'BILL-006', totalAmount: 550, amountPaid: 400, balance: 150, customerOutstanding: 460 })],
+  ['PUT', /^\/sales\/(\d+)$/, ([, id]) => ({ id: Number(id), billNo: 'BILL-002', totalAmount: 550, amountPaid: 400, balance: 150, customerOutstanding: 460 })],
 
   ['GET', /^\/reports\/([\w-]+)$/, ([, type]) => ({
     title: `${type} report (mock)`, asOfToday: ['stock', 'low-stock', 'customer-due'].includes(type), from: today(), to: today(),
